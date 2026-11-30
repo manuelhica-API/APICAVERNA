@@ -1028,16 +1028,18 @@ select.cm-in{appearance:auto;background-color:var(--surface);color:var(--ink);fo
 .dv-txt{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px}
 .dv-txt b{font-family:var(--font-display);font-size:15px}.dv-empty{cursor:default;background:var(--surface-2);color:var(--ink);border:1.5px dashed var(--line)}
 .dv-empty .small{color:var(--muted)}
-.vq-panel{margin-top:10px;padding:14px;border-radius:14px;background:#fffdf8;border:1px solid #e5e0d8;color:#1d1a17;opacity:1}
-.vq-panel .tiny{color:#6b6259}
-.vq-panel b{color:#1d1a17}
-.vq-opts{display:grid;gap:8px;margin-top:10px}
-.vq-opt{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid #cfc7bb;background:#fff;color:#1d1a17;font:inherit;cursor:pointer;opacity:1}
-.vq-opt:disabled{opacity:1}
-.vq-opt.ok{background:#e7f5ec;border-color:#2e7d4f}
-.vq-opt.bad{background:#fbeaea;border-color:#b3261e}
-.vq-fb{margin-top:10px;font-size:14px;color:#1d1a17}
-.vq-status{display:block;margin-top:6px}
+.vq-panel{margin-top:12px;padding:18px;border-radius:18px;background:linear-gradient(160deg,#ffffff 0%,#fdf0f5 100%);border:1px solid #f0c9da;box-shadow:0 8px 24px rgba(184,51,106,.12);color:#2a1420}
+.vq-panel .tiny{color:#b8336a;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+.vq-panel b{color:#2a1420;font-size:17px;line-height:1.35}
+.vq-opts{display:grid;gap:10px;margin-top:14px}
+.vq-opt{text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid #f0c9da;background:#fff;color:#2a1420;font:inherit;font-size:15px;cursor:pointer;opacity:1;transition:background .15s,border-color .15s}
+.vq-opt:hover:not(:disabled){border-color:#b8336a;background:#fdf0f5}
+.vq-opt:disabled{opacity:1;cursor:default}
+.vq-opt.ok{background:#e2f3e9;border-color:#2f8f5b;color:#1d3d2b}
+.vq-opt.bad{background:#fbe6e3;border-color:#c4473a;color:#4a1d18}
+.vq-fb{margin-top:14px;font-size:14px;line-height:1.5;color:#2a1420;padding:12px 14px;border-radius:12px;background:#fdf0f5}
+.vq-next{margin-top:10px}
+.vq-status{display:block;margin-top:8px;color:#b8336a;font-weight:600}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -1745,6 +1747,7 @@ function videoThumb(a,v){
   '</svg>';
 }
 const VQ_PUNTOS=2, VQ_MIN=3;
+const VQ_VERT=["2qzqIl6kXc8","o-V_jOcDqzk","_SOrtbJ35Tk","MuwayR8x4VQ"];
 const VIDEO_QUIZ={
  "o-V_jOcDqzk":[
   {t:60,q:"Según Platón, ¿qué son las Ideas?",o:["Conceptos que nos formamos en la mente","Ideas que existen con independencia de quien las piense","Palabras que los hombres acordaron para entenderse","Copias imperfectas de las cosas sensibles"],c:1,e:"Son la realidad misma y existen por sí mismas, aunque nadie las piense."},
@@ -1838,6 +1841,7 @@ function mountVideoQuizzes(){
     vqUpdate(el,id);
     loadYT().then(()=>{
       if(!document.body.contains(el))return;
+      el.querySelector(".vembed").classList.toggle("vert",VQ_VERT.includes(id));
       clearInterval(vqTimers[id]);
       const p=new YT.Player(el.querySelector(".vq-host"),{videoId:id,playerVars:{rel:0,playsinline:1,fs:0}});
       vqTimers[id]=setInterval(()=>{
