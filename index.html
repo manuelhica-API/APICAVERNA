@@ -1798,11 +1798,20 @@ function loadYT(){
   return ytApiPromise;
 }
 const vqTimers={};
+function vqOrden(id,i,n){
+  const key="vqo:"+id,todas=store.get(key,{});
+  if(!todas[i]){
+    const p=[...Array(n).keys()];
+    for(let k=n-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[p[k],p[j]]=[p[j],p[k]]}
+    todas[i]=p;store.set(key,todas);
+  }
+  return todas[i];
+}
 function vqShow(el,p,id,i){
   const qz=VIDEO_QUIZ[id],x=qz[i],box=el.querySelector(".vq-panel");
   box.hidden=false;
   box.innerHTML='<p class="tiny muted">Pregunta '+(i+1)+' de '+qz.length+' · '+VQ_PUNTOS+' puntos</p><p><b>'+esc(x.q)+'</b></p>'+
-    '<div class="vq-opts">'+x.o.map((t,k)=>'<button type="button" class="vq-opt" data-k="'+k+'">'+esc(t)+'</button>').join("")+'</div><p class="vq-fb" hidden></p>';
+    '<div class="vq-opts">'+vqOrden(id,i,x.o.length).map(k=>'<button type="button" class="vq-opt" data-k="'+k+'">'+esc(x.o[k])+'</button>').join("")+'</div><p class="vq-fb" hidden></p>';
   box.querySelectorAll(".vq-opt").forEach(btn=>btn.addEventListener("click",()=>{
     const k=+btn.dataset.k,ok=k===x.c;
     const st=vqState(id);st.ans[i]={k,ok};store.set("vq:"+id,st);
@@ -1827,7 +1836,7 @@ function mountVideoQuizzes(){
     loadYT().then(()=>{
       if(!document.body.contains(el))return;
       clearInterval(vqTimers[id]);
-      const p=new YT.Player(el.querySelector(".vq-host"),{videoId:id,playerVars:{rel:0,playsinline:1}});
+      const p=new YT.Player(el.querySelector(".vq-host"),{videoId:id,playerVars:{rel:0,playsinline:1,fs:0}});
       vqTimers[id]=setInterval(()=>{
         if(!document.body.contains(el)){clearInterval(vqTimers[id]);return}
         if(typeof p.getIframe!=="function"||!p.getIframe())return;
