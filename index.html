@@ -1028,6 +1028,13 @@ select.cm-in{appearance:auto;background-color:var(--surface);color:var(--ink);fo
 .dv-txt{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px}
 .dv-txt b{font-family:var(--font-display);font-size:15px}.dv-empty{cursor:default;background:var(--surface-2);color:var(--ink);border:1.5px dashed var(--line)}
 .dv-empty .small{color:var(--muted)}
+.vq-panel{margin-top:10px;padding:14px;border-radius:14px;background:#fff;border:1px solid #e5e0d8}
+.vq-opts{display:grid;gap:8px;margin-top:10px}
+.vq-opt{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid #cfc7bb;background:#fff;font:inherit;cursor:pointer}
+.vq-opt.ok{background:#e7f5ec;border-color:#2e7d4f}
+.vq-opt.bad{background:#fbeaea;border-color:#b3261e}
+.vq-fb{margin-top:10px;font-size:14px}
+.vq-status{display:block;margin-top:6px}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -1734,10 +1741,118 @@ function videoThumb(a,v){
    '<text x="78" y="143" font-family="Manrope,sans-serif" font-size="13" font-weight="800" fill="#fff">Ver en YouTube</text>'+
   '</svg>';
 }
+const VQ_PUNTOS=2, VQ_MIN=3;
+const VIDEO_QUIZ={
+ "o-V_jOcDqzk":[
+  {t:60,q:"Según Platón, ¿qué son las Ideas?",o:["Conceptos que nos formamos en la mente","Ideas que existen con independencia de quien las piense","Palabras que los hombres acordaron para entenderse","Copias imperfectas de las cosas sensibles"],c:1,e:"Son la realidad misma y existen por sí mismas, aunque nadie las piense."},
+  {t:110,q:"¿Qué tienen en común un pino, un ciprés y un olivo, según Platón?",o:["Que todos crecen en la misma tierra","Su esencia: la Idea de árbol","Que son las plantas más útiles de la Academia","Que cambian con las estaciones del año"],c:1,e:"Lo que hace que sean árboles es la Idea de árbol, lo que Platón llama ontos on."},
+  {t:190,q:"¿Qué dice Platón sobre Heráclito y Parménides?",o:["Que Heráclito tiene razón y Parménides se equivoca","Que Parménides tiene razón y el cambio es una ilusión","Que los dos tienen razón, pero cada uno habla de un mundo distinto","Que ninguno tiene razón porque el ser no existe"],c:2,e:"Heráclito describe el mundo sensible, que cambia; Parménides, el inteligible, que es eterno."},
+  {t:260,q:"Según el texto, ¿por qué es bella esta flor?",o:["Porque la ha dibujado un artista","Porque participa de la Idea de Belleza","Porque su color le gusta a quien la mira","Porque es más útil que otras plantas"],c:1,e:"Las cosas participan de las Ideas: la flor es bella porque participa de la Idea de Belleza."},
+  {t:330,q:"¿Qué papel tiene la Idea de Bien en la teoría de Platón?",o:["Es solo el nombre de la mejor de las Ideas","Es una idea más, al mismo nivel que la Belleza","Es la idea de un objeto bueno que vemos en el mundo","Es la causa última de la verdad y del ser de todo"],c:3,e:"Todas las demás Ideas dependen de ella, como el sol da la luz que nos permite ver."}
+ ],
+ "_SOrtbJ35Tk":[
+  {t:65,q:"¿Qué dos doctrinas responden a cómo conocer las Ideas, según el texto?",o:["Relativismo sofístico y escepticismo","Mayéutica y silogismo","Dualismo y materialismo","Reminiscencia y dialéctica"],c:3,e:"Platón responde con la reminiscencia (conocer es recordar) y con la dialéctica (el método para subir)."},
+  {t:125,q:"¿Qué prueba el ejemplo del esclavo del Menón?",o:["Que la geometría solo la enseñan los maestros","Que los esclavos no pueden aprender matemáticas","Que el conocimiento se saca de dentro, sin que nadie lo enseñe","Que los sentidos son el origen de todo saber"],c:2,e:"El esclavo descubre cómo duplicar el cuadrado sin que nadie se lo enseñe: lo recuerda."},
+  {t:205,q:"En el símil de la línea, ¿qué es la diánoia?",o:["Razón matemática: parte de hipótesis y usa dibujos","Imaginación: conocemos sombras y reflejos","Creencia: conocemos los objetos físicos","Intuición directa de la Idea de Bien"],c:0,e:"Es el conocimiento de las matemáticas: razona y deduce, pero parte de hipótesis y se apoya en imágenes."},
+  {t:285,q:"En el mito de la caverna, ¿qué representa el sol?",o:["El fuego que proyecta las sombras","La creencia de los prisioneros","La Idea de Bien","La imaginación de las sombras"],c:2,e:"El sol es la Idea de Bien, lo último que el prisionero liberado llega a ver."},
+  {t:335,q:"¿En qué consiste la dialéctica ascendente?",o:["En bajar desde la Idea de Bien hacia las cosas","En ir de lo particular a lo universal, hasta el Bien","En memorizar las sombras de la pared","En comparar opiniones de distintos sofistas"],c:1,e:"Se sube de Idea en Idea, de lo particular a lo universal, hasta la Idea de Bien."}
+ ],
+ "MuwayR8x4VQ":[
+  {t:57,q:"Según Platón, ¿qué son la Justicia, el Bien o la Virtud?",o:["Simples palabras que cambian según la cultura","Opiniones que cada persona define a su manera","Ideas con una realidad objetiva e independiente de cada uno","Costumbres que la ciudad impone a los ciudadanos"],c:2,e:"Son Ideas, con una realidad objetiva, por eso la justicia se puede definir de modo objetivo."},
+  {t:110,q:"¿En qué consiste la justicia para Platón?",o:["En que mande siempre el más fuerte, como en los animales","En buscar el placer y satisfacer los deseos","En obedecer las normas sin preguntar por qué","En armonía: que cada parte del alma haga lo que le corresponde"],c:3,e:"Cada parte del alma (razón, irascible y concupiscible) cumple su función y tiene su virtud."},
+  {t:173,q:"En la ciudad ideal, ¿qué clase se corresponde con el alma irascible?",o:["Los productores","Los guardianes","Los gobernantes","Los poetas"],c:1,e:"Los guardianes defienden la ciudad, como la parte irascible del alma, y su virtud es la fortaleza."},
+  {t:237,q:"Según el texto, ¿cuál es la peor forma de gobierno?",o:["La oligarquía, el gobierno de los ricos","La democracia, donde todos opinan sin saber","La timocracia, el gobierno de los que buscan honor","La tiranía, el gobierno de uno solo en su propio interés"],c:3,e:"Platón ordena las formas de gobierno de mejor a peor, y la tiranía ocupa el último lugar."},
+  {t:328,q:"En Las leyes, ¿qué propone Platón?",o:["Que gobiernen solo los filósofos, sin excepciones","Que se suprima por completo la educación pública","Que gobiernen las leyes, a las que también obedecen los gobernantes","Que el poder se reparta por sorteo entre los ciudadanos"],c:2,e:"Platón suaviza su postura: propone el gobierno de las leyes, antecedente del Estado de Derecho."}
+ ],
+ "2qzqIl6kXc8":[
+  {t:50,q:"Según el texto, ¿qué es el dualismo antropológico de Platón?",o:["Materia y forma: una sola unidad en la persona","Cuerpo y alma: dos realidades distintas","Solo existe el cuerpo, que es mortal y material","Átomos que se mueven en el vacío"],c:1,e:"Platón concibe al ser humano como dos realidades distintas que no valen lo mismo."},
+  {t:160,q:"¿Por qué dice Platón que la unión de alma y cuerpo es antinatural?",o:["Porque alma y cuerpo son naturalezas opuestas","Porque el cuerpo es inmortal y el alma no","Porque el alma se une al cuerpo por voluntad propia","Porque el Demiurgo los creó por separado"],c:0,e:"El alma es inmaterial y casi divina; el cuerpo, material. Por eso la unión va contra su naturaleza."},
+  {t:240,q:"¿Qué partes del alma son mortales según Platón?",o:["Solo la racional, que se separa del cuerpo","Ninguna: las tres sobreviven a la muerte","La racional y la irascible, por igual","La irascible y la concupiscible, ligadas al cuerpo"],c:3,e:"Están pegadas al cuerpo y mueren con él. Solo la racional es inmortal."},
+  {t:315,q:"En el mito del carro alado, ¿qué representa el auriga?",o:["El alma concupiscible, que busca el placer","El alma racional, que debe llevar las riendas","El caballo blanco, noble y obediente","El caballo negro, rebelde y testarudo"],c:1,e:"El auriga es la razón, y su tarea es mantener el control del carro."},
+  {t:380,q:"Según el cierre, ¿por qué dice Platón que la realidad entera está partida en dos?",o:["Hay un mundo de átomos y otro de sombras","Hay un mundo de la razón y otro de la fe","Hay un mundo de las Ideas y otro sensible","Hay un mundo de los dioses y otro de los hombres"],c:2,e:"Existe el mundo inteligible de las Ideas y el mundo sensible de las cosas que vemos."}
+ ]
+};
+function vqState(id){return store.get("vq:"+id,{ans:{}})}
+function vqStatus(id){
+  const qz=VIDEO_QUIZ[id],st=vqState(id);
+  const ok=Object.values(st.ans).filter(x=>x.ok).length;
+  return {ok,total:qz.length,puntos:ok*VQ_PUNTOS,done:ok>=VQ_MIN};
+}
+function vqUpdate(el,id){
+  const s=vqStatus(id),t=el.querySelector(".vq-status");if(!t)return;
+  t.innerHTML=(s.done?"<b>Completado</b> · ":"")+s.puntos+" de "+(s.total*VQ_PUNTOS)+" puntos · "+s.ok+"/"+s.total+" aciertos"+(s.done?"":" (necesitas "+VQ_MIN+" para completarlo)");
+}
+function quizCardHTML(a,v){
+  return '<div class="vcard vquiz" data-vq="'+v.id+'"><div class="vembed"><div class="vq-host"></div></div>'+
+    '<div class="vq-panel" hidden></div>'+
+    '<b>'+esc(a.name)+' PAU '+v.n+': '+esc(v.title)+'</b><span class="tiny muted vq-status"></span></div>';
+}
+let ytApiPromise=null;
+function loadYT(){
+  if(window.YT&&YT.Player)return Promise.resolve();
+  if(ytApiPromise)return ytApiPromise;
+  ytApiPromise=new Promise(res=>{
+    const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";
+    document.head.appendChild(s);window.onYouTubeIframeAPIReady=()=>res();
+  });
+  return ytApiPromise;
+}
+const vqTimers={};
+function vqShow(el,p,id,i){
+  const qz=VIDEO_QUIZ[id],x=qz[i],box=el.querySelector(".vq-panel");
+  box.hidden=false;
+  box.innerHTML='<p class="tiny muted">Pregunta '+(i+1)+' de '+qz.length+' · '+VQ_PUNTOS+' puntos</p><p><b>'+esc(x.q)+'</b></p>'+
+    '<div class="vq-opts">'+x.o.map((t,k)=>'<button type="button" class="vq-opt" data-k="'+k+'">'+esc(t)+'</button>').join("")+'</div><p class="vq-fb" hidden></p>';
+  box.querySelectorAll(".vq-opt").forEach(btn=>btn.addEventListener("click",()=>{
+    const k=+btn.dataset.k,ok=k===x.c;
+    const st=vqState(id);st.ans[i]={k,ok};store.set("vq:"+id,st);
+    box.querySelectorAll(".vq-opt").forEach(b=>{
+      b.disabled=true;
+      if(+b.dataset.k===x.c)b.classList.add("ok");else if(b===btn)b.classList.add("bad");
+    });
+    const fb=box.querySelector(".vq-fb");fb.hidden=false;
+    fb.innerHTML="<b>"+(ok?"✔ Correcto · +"+VQ_PUNTOS+" puntos":"✖ No era esa · 0 puntos")+"</b> "+esc(x.e)+' <button type="button" class="btn primary vq-next">Seguir viendo</button>';
+    fb.querySelector(".vq-next").addEventListener("click",()=>{
+      box.hidden=true;box.innerHTML="";p.playVideo();vqUpdate(el,id);
+    });
+    vqUpdate(el,id);
+  }));
+}
+function mountVideoQuizzes(){
+  document.querySelectorAll(".vquiz[data-vq]").forEach(el=>{
+    if(el.dataset.mounted)return;
+    el.dataset.mounted="1";
+    const id=el.dataset.vq,qz=VIDEO_QUIZ[id];if(!qz)return;
+    vqUpdate(el,id);
+    loadYT().then(()=>{
+      if(!document.body.contains(el))return;
+      const p=new YT.Player(el.querySelector(".vq-host"),{videoId:id,playerVars:{rel:0,playsinline:1}});
+      clearInterval(vqTimers[id]);
+      vqTimers[id]=setInterval(()=>{
+        if(!document.body.contains(el)){clearInterval(vqTimers[id]);return}
+        if(typeof p.getPlayerState!=="function"||p.getPlayerState()!==1)return;
+        const now=p.getCurrentTime(),st=vqState(id);
+        const i=qz.findIndex((x,k)=>!st.ans[k]&&now>=x.t);
+        if(i<0)return;
+        if(now-qz[i].t>2)p.seekTo(qz[i].t,true);
+        p.pauseVideo();
+        vqShow(el,p,id,i);
+      },400);
+    });
+  });
+}
+(function(){
+  const boot=()=>{
+    const v=document.getElementById("view");if(!v)return;
+    new MutationObserver(()=>mountVideoQuizzes()).observe(v,{childList:true,subtree:true});
+    mountVideoQuizzes();
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
 function videosSection(a){
   const list = VIDEOS[a.id]; if(!list) return "";
   return '<section class="card"><div class="card-head"><h2>Vídeos</h2><span class="tiny muted">Filosofía en Papel</span></div><div class="videos">'+
-   list.map(v=> EMBED_VIDEOS
+   list.map(v=> VIDEO_QUIZ[v.id] ? quizCardHTML(a,v) : EMBED_VIDEOS
      ? '<div class="vcard"><div class="vembed"><iframe src="https://www.youtube-nocookie.com/embed/'+v.id+'" title="'+a.name+' PAU '+v.n+': '+v.title+'" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><b>'+a.name+' PAU '+v.n+': '+v.title+'</b></div>'
      : '<a class="vcard" href="https://www.youtube.com/watch?v='+v.id+'" target="_blank" rel="noopener"><div class="vthumb">'+videoThumb(a,v)+'</div><b>'+a.name+' PAU '+v.n+': '+v.title+'</b><span class="tiny muted">'+v.sub+'</span></a>'
    ).join("")+'</div></section>';
@@ -7618,9 +7733,25 @@ function initClaseGoogle(intento=0){
     window._gcred=resp.credential;
     try{const p=JSON.parse(atob(resp.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));const cu=document.getElementById("clCuenta");if(cu){cu.textContent="Sesión iniciada como "+p.email;cu.hidden=false}}catch(e){}
     box.innerHTML="";
+    claseRellenarDesdeCuenta();
   }});
   box.style.cssText="margin-top:10px;display:flex;justify-content:flex-start;border-radius:999px;overflow:hidden";
   google.accounts.id.renderButton(box,{theme:"filled_black",shape:"pill",size:"large",text:"signin_with",locale:"es",width:280});
+}
+async function claseRellenarDesdeCuenta(){
+  if(CLASE_DEMO||store.get("clase",null))return;
+  const cod=(document.getElementById("clCod")||{}).value;
+  if(!cod||!cod.trim())return;
+  try{
+    const r=await claseApi({action:"restaurar",codigo:cod.trim(),idtoken:window._gcred});
+    if(!r.alias||!r.grupo)return;
+    const ali=document.getElementById("clAli"),gru=document.getElementById("clGru");
+    if(!ali||!gru)return;
+    ali.value=r.alias;ali.readOnly=true;
+    gru.value=r.grupo;gru.style.pointerEvents="none";gru.tabIndex=-1;
+    const campo=ali.closest(".field");
+    if(campo&&!document.getElementById("clFija"))campo.insertAdjacentHTML("beforeend",'<span class="tiny muted" id="clFija">Tu alias y tu grupo ya están guardados en tu cuenta. Para cambiarlos, hazlo desde un dispositivo donde ya estés unido.</span>');
+  }catch(e){}
 }
 async function correoId(mail){
   const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(mail));
