@@ -1826,11 +1826,14 @@ function mountVideoQuizzes(){
     vqUpdate(el,id);
     loadYT().then(()=>{
       if(!document.body.contains(el))return;
-      const p=new YT.Player(el.querySelector(".vq-host"),{videoId:id,playerVars:{rel:0,playsinline:1}});
       clearInterval(vqTimers[id]);
+      const p=new YT.Player(el.querySelector(".vq-host"),{videoId:id,playerVars:{rel:0,playsinline:1}});
       vqTimers[id]=setInterval(()=>{
         if(!document.body.contains(el)){clearInterval(vqTimers[id]);return}
-        if(typeof p.getPlayerState!=="function"||p.getPlayerState()!==1)return;
+        if(typeof p.getIframe!=="function"||!p.getIframe())return;
+        if(typeof p.getPlayerState!=="function")return;
+        const estado=p.getPlayerState();
+        if(estado!==1&&estado!==3)return;
         const now=p.getCurrentTime(),st=vqState(id);
         const i=qz.findIndex((x,k)=>!st.ans[k]&&now>=x.t);
         if(i<0)return;
@@ -1844,7 +1847,7 @@ function mountVideoQuizzes(){
 (function(){
   const boot=()=>{
     const v=document.getElementById("view");if(!v)return;
-    new MutationObserver(()=>mountVideoQuizzes()).observe(v,{childList:true,subtree:true});
+    new MutationObserver(()=>mountVideoQuizzes()).observe(document.body,{childList:true,subtree:true});
     mountVideoQuizzes();
   };
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
