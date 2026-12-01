@@ -29,7 +29,8 @@ async function firmar(texto, secreto) {
 }
 
 // Comprueba el token de Google y devuelve el correo, o null si no es válido o no es del centro.
-async function correoDeGoogle(idtoken, env) {
+// Con libre = true vale cualquier cuenta de Google verificada (registro por libre). Si no, solo la del centro.
+async function correoDeGoogle(idtoken, env, libre) {
   const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idtoken));
   if (!r.ok) return null;
   const t = await r.json();
@@ -39,7 +40,7 @@ async function correoDeGoogle(idtoken, env) {
     t.aud === (env.GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID_DEF) &&
     ["accounts.google.com", "https://accounts.google.com"].includes(t.iss) &&
     (t.email_verified === true || t.email_verified === "true") &&
-    correo.endsWith("@" + dominio) &&
+    (libre || correo.endsWith("@" + dominio)) &&
     Number(t.exp) * 1000 > Date.now();
   return valido ? correo : null;
 }
@@ -53,7 +54,7 @@ async function identificar(b, env) {
     return null;
   }
   if (typeof b.idtoken === "string") {
-    const correo = await correoDeGoogle(b.idtoken, env);
+    const correo = await correoDeGoogle(b.idtoken, env, b.libre === true);
     if (!correo) return null;
     const id = await sha256hex(correo);
     return { id, sesion: id + "." + (await firmar(id, env.SESION_SECRET)) };
@@ -120,7 +121,8 @@ export async function clase(req, env, store) {
   try { b = await req.json(); } catch { return json(400, { error: "Petición no válida" }); }
   const codigoClase = env.CODIGO_CLASE || "";
   const grupos = (env.GRUPOS || "2º Bach A").split(",").map((g) => limpia(g, 12)).filter(Boolean);
-  const codigoOk = () => !codigoClase || b.codigo === codigoClase;
+  // El código solo es necesario para unirse a una clase; los alumnos «por libre» no lo necesitan.
+  const codigoOk = () => !codigoClase || b.codigo === codigoClase || b.libre === true;
 
   if (b.action === "grupos") return json(200, { ok: true, grupos });
 
@@ -132,10 +134,10 @@ export async function clase(req, env, store) {
     // Alias y grupo quedan fijos una vez elegidos; solo cambian si el alumno lo pide (b.cambiar).
     const fijos = previo && previo.alias && previo.grupo && b.cambiar !== true;
     const alias = fijos ? previo.alias : limpia(b.alias, 24);
-    const grupo = fijos ? previo.grupo : limpia(b.grupo, 12);
+    const grupo = fijos ? previo.grupo : b.libre === true ? "Por libre" : limpia(b.grupo, 12);
     const progreso = progresoLimpio(b.progreso);
     if (!alias || !grupo || !progreso) return json(400, { error: "Faltan datos" });
-    if (!fijos && grupos.length && !grupos.includes(grupo)) return json(400, { error: "Ese grupo no existe" });
+    if (!fijos && grupo !== "Por libre" && grupos.length && !grupos.includes(grupo)) return json(400, { error: "Ese grupo no existe" });
     // Si el dispositivo no tiene copia (está vacío), se conserva la que ya había en el servidor.
     const copia = copiaLimpia(b.copia) || (previo && previo.copia) || null;
     const rec = { id: yo.id, alias, grupo, progreso, updated: Date.now() };
@@ -153,7 +155,7 @@ export async function clase(req, env, store) {
   }
 
   if (b.action === "salir") {
-    if (codigoClase && b.codigo !== codigoClase) return json(403, { error: "Código de clase incorrecto" });
+    if (codigoClase && b.codigo !== codigoClase && b.libre !== true) return json(403, { error: "Código de clase incorrecto" });
     const yo = await identificar(b, env);
     if (!yo) return json(401, { error: NO_SESION });
     await store.del(yo.id);
