@@ -1059,6 +1059,7 @@ select.cm-in{appearance:auto;background-color:var(--surface);color:var(--ink);fo
 .ct-sw input:focus-visible+.ct-bola{outline:2px solid #d6558f;outline-offset:2px}
 .ct-t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ct-fecha{width:150px;flex:none;font:inherit;font-size:13px;padding:4px 6px}
+.ct-tog{flex:none;width:28px;height:28px;border:0;background:transparent;font-size:16px;cursor:pointer;color:inherit}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -7840,7 +7841,7 @@ document.addEventListener("submit",async e=>{
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")claseSync(true)});
 
 /* ---- Panel del profesor (#profe) ---- */
-let panelState={alumnos:null,grupo:"todos",orden:"total",abierto:null,clave:"",tab:"alumnado",scope:"todos",grupos:[],apErr:""};
+let panelState={alumnos:null,grupo:"todos",orden:"total",abierto:null,clave:"",tab:"alumnado",scope:"todos",grupos:[],apErr:"",autores:{}};
 /* ============ APERTURAS DE CONTENIDO (control del profesor) ============ */
 // Ruta: "autor", "autor/teoria", "autor/textos", "autor/teoria/seccion". Sin dato = abierto.
 // Entrada: { a: false = cerrado, f: "AAAA-MM-DD" = cerrado hasta ese día }. Con grupo: "1º A|ruta".
@@ -7890,16 +7891,25 @@ function nodosContenido(){
 function tabContenidos(){
   const g=panelState.scope==="todos"?null:panelState.scope;
   const chips='<div class="seg pn-grupos" role="group" aria-label="Ámbito">'+['todos',...panelState.grupos].map(s=>'<button type="button" class="'+(panelState.scope===s?'on':'')+'" data-pscope="'+escH(s)+'">'+(s==="todos"?"Todos":escH(s))+'</button>').join("")+'</div>';
-  const filas=nodosContenido().map(n=>{
+  const fila=n=>{
     const cerrado=!!bloqueo(n.ruta,g);
     const e=APERTURAS[g?g+"|"+n.ruta:n.ruta];
-    return '<div class="ct-row nv'+n.nv+'"><label class="ct-sw"><input type="checkbox" data-pasw="'+escH(n.ruta)+'"'+(cerrado?'':' checked')+'><span class="ct-bola" aria-hidden="true"></span><span class="ct-t">'+escH(n.t)+'</span></label>'+
+    const esAutor=n.nv===0;
+    const abierto=!!panelState.autores[n.ruta];
+    const tog=esAutor?'<button type="button" class="ct-tog" data-pautor="'+escH(n.ruta)+'" aria-expanded="'+abierto+'" aria-label="Desplegar '+escH(n.t)+'">'+(abierto?"▾":"▸")+'</button>':'';
+    return '<div class="ct-row nv'+n.nv+'">'+tog+'<label class="ct-sw"><input type="checkbox" data-pasw="'+escH(n.ruta)+'"'+(cerrado?'':' checked')+'><span class="ct-bola" aria-hidden="true"></span><span class="ct-t">'+escH(n.t)+'</span></label>'+
       '<input type="date" class="ct-fecha" data-pfecha="'+escH(n.ruta)+'" value="'+escH(e&&e.f||"")+'" aria-label="Abrir automáticamente el día"></div>';
+  };
+  const nodos=nodosContenido();
+  const bloques=AUTHORS.map(a=>{
+    const hijos=nodos.filter(n=>n.ruta.startsWith(a.id+"/"));
+    const cab=nodos.find(n=>n.ruta===a.id);
+    return fila(cab)+(panelState.autores[a.id]?hijos.map(fila).join(""):"");
   }).join("");
   return '<section class="card"><div class="card-head"><h2>Abrir contenidos</h2><span class="tiny muted">Lo cerrado aparece en gris a tus alumnos</span></div>'+
    chips+'<p class="tiny muted">'+(g?'Ajustes solo para '+escH(g)+'. Lo que no toques sigue la configuración de «Todos».':'Estos ajustes valen para todos los grupos, salvo los que tengan ajustes propios.')+'</p>'+
    (panelState.apErr?'<p class="small clase-err">'+escH(panelState.apErr)+'</p>':'')+
-   '<div class="ct-lista">'+filas+'</div></section>';
+   '<div class="ct-lista">'+bloques+'</div></section>';
 }
 async function cambiarApertura(ruta,entrada){
   const g=panelState.scope==="todos"?null:panelState.scope;
@@ -7933,7 +7943,6 @@ function viewProfe(){
   list.sort((x,y)=>{const a=sortV(x),b=sortV(y);return a<b?-1:a>b?1:0});
   const media=list.length?list.reduce((s,a)=>s+(a.progreso.t||0),0)/list.length:0;
   const semana=list.filter(a=>Date.now()-(a.updated||0)<7*864e5).length;
-  const empujon=list.filter(a=>(a.progreso.t||0)<.3||Date.now()-(a.updated||0)>7*864e5);
   const pc=x=>x==null?'—':Math.round(x*100)+' %';
   const bar=x=>'<div class="pn-bar"><i style="width:'+(x==null?0:Math.round(x*100))+'%"></i></div>';
   const th=(key,l)=>'<th scope="col"><button type="button" class="pn-sort'+(k===key?' on':'')+'" data-psort="'+key+'">'+l+'</button></th>';
@@ -7947,10 +7956,8 @@ function viewProfe(){
      '<div><b>'+list.length+'</b><span>alumnos unidos</span></div>'+
      '<div><b>'+Math.round(media*100)+' %</b><span>progreso medio</span></div>'+
      '<div><b>'+semana+'</b><span>activos esta semana</span></div>'+
-     '<div><b>'+empujon.length+'</b><span>necesitan un empujón</span></div>'+
     '</div></section>'+
-  (empujon.length?'<section class="card"><div class="card-head"><h2>Necesitan un empujón</h2><span class="tiny muted">Menos del 30 % o una semana sin entrar</span></div><div class="pn-chips">'+
-    empujon.map(a=>'<span class="chip pn-chip">'+escH(a.alias)+' · '+pc(a.progreso.t)+' · '+hace(a.updated)+'</span>').join("")+'</div></section>':'')+
+
   '<section class="card"><div class="card-head"><h2>Alumnos</h2><span class="tiny muted">Toca un alumno para ver el detalle</span></div>'+
   (list.length?'<div class="pn-wrap"><table class="pn-table"><thead><tr>'+th("alias","Alumno")+th("t","Total")+th("th","Teoría")+th("tx","Textos")+th("te","Test")+th("ds","Disert.")+th("ultima","Última vez")+'</tr></thead><tbody>'+
    list.map(a=>{const p=a.progreso,open=panelState.abierto===a.id;
@@ -7975,6 +7982,7 @@ document.addEventListener("submit",async e=>{
 });
 document.addEventListener("click",async e=>{
   const tb=e.target.closest("[data-ptab]");if(tb){panelState.tab=tb.dataset.ptab;route();return}
+  const au=e.target.closest("[data-pautor]");if(au){const k=au.dataset.pautor;panelState.autores[k]=!panelState.autores[k];route();return}
   const ps=e.target.closest("[data-pscope]");if(ps){panelState.scope=ps.dataset.pscope;panelState.apErr="";route();return}
   const g=e.target.closest("[data-pgrupo]");if(g){panelState.grupo=g.dataset.pgrupo;route();return}
   const s=e.target.closest("[data-psort]");if(s){panelState.orden=s.dataset.psort;route();return}
