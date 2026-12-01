@@ -94,6 +94,24 @@ function copiaLimpia(c) {
   return Object.keys(out).length ? out : null;
 }
 
+// Configuración de aperturas: { "ruta": { a: boolean, f: "AAAA-MM-DD" | null } }, y para un grupo "1º A|ruta".
+// Ruta = "filosofo", "filosofo/teoria", "filosofo/teoria/seccion", "filosofo/textos", "filosofo/video/n".
+const CLAVE_APERTURAS = "config:aperturas";
+function aperturasLimpias(x) {
+  if (!x || typeof x !== "object" || Array.isArray(x)) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(x).slice(0, 400)) {
+    const partes = k.split("|");
+    const ruta = partes[partes.length - 1];
+    if (partes.length > 2 || !/^[\w\/-]{1,80}$/.test(ruta)) continue;
+    if (partes.length === 2 && !/^[^|]{1,12}$/.test(partes[0])) continue;
+    if (!v || typeof v !== "object") continue;
+    const f = typeof v.f === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v.f) ? v.f : null;
+    out[k] = { a: v.a !== false, f };
+  }
+  return out;
+}
+
 const NO_SESION = "Inicia sesión con tu cuenta del centro";
 
 export async function clase(req, env, store) {
@@ -140,6 +158,22 @@ export async function clase(req, env, store) {
     if (!yo) return json(401, { error: NO_SESION });
     await store.del(yo.id);
     return json(200, { ok: true });
+  }
+
+  // Aperturas de contenido: lectura pública (cualquiera) y escritura solo con la clave del profesor.
+  // Sin configuración guardada, todo está abierto. El registro no tiene "progreso", así no sale en el panel.
+  if (b.action === "aperturas") {
+    const rec = await store.get(CLAVE_APERTURAS);
+    return json(200, { ok: true, aperturas: rec && rec.aperturas ? rec.aperturas : {} });
+  }
+
+  if (b.action === "guardarAperturas") {
+    const clave = env.PROFE_CLAVE || "";
+    if (!clave || b.clave !== clave) return json(403, { error: "Contraseña incorrecta" });
+    const limpio = aperturasLimpias(b.aperturas);
+    if (limpio === null) return json(400, { error: "Configuración no válida" });
+    await store.set(CLAVE_APERTURAS, { id: CLAVE_APERTURAS, aperturas: limpio, updated: Date.now() });
+    return json(200, { ok: true, aperturas: limpio });
   }
 
   if (b.action === "panel") {
