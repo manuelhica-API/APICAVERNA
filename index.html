@@ -7771,7 +7771,7 @@ async function claseApi(body){
 function claseSnapshot(){
   const d=progData();const r2=x=>x===null?null:Math.round(x*100)/100;
   const rc=rachas();
-  return {t:r2(d.total),th:r2(d.thp),tx:r2(d.txp),te:r2(d.testPct),ds:r2(d.ds),via:d.via,st:d.stages,rc:rc.actual,rcm:rc.best,ins:Object.keys(store.get("insignias",{})).length,pr:INSIGNIAS.filter(b=>b.premio&&store.get("insignias",{})[b.id]).map(b=>b.id),
+  return {est:statsEvolucion().map(x=>r2(x.val)),t:r2(d.total),th:r2(d.thp),tx:r2(d.txp),te:r2(d.testPct),ds:r2(d.ds),via:d.via,st:d.stages,rc:rc.actual,rcm:rc.best,ins:Object.keys(store.get("insignias",{})).length,pr:INSIGNIAS.filter(b=>b.premio&&store.get("insignias",{})[b.id]).map(b=>b.id),
     au:Object.fromEntries(d.rows.map(r=>{const tot=r.th[1]+r.tx[1];return [r.a.id,{te:r.test===undefined?null:Math.round(r.test*10)/10,v:tot?r2((r.th[0]+r.tx[0])/tot):null}]}))};
 }
 let claseLastSent=null,claseTimer=null;
@@ -8016,7 +8016,7 @@ function viewProfe(){
    list.map(a=>{const p=a.progreso,open=panelState.abierto===a.id;
     return '<tr class="pn-row'+(open?' open':'')+'" data-palumno="'+escH(a.id)+'" tabindex="0" aria-expanded="'+open+'"><th scope="row"><b>'+avatarPerfil(a)+escH(a.alias)+(p.pr||[]).map(id=>{const ib=INSIGNIAS.find(x=>x.id===id);return ib&&ib.premio?' <span class="pn-premio" title="'+ib.n+': '+ib.premio+'">+0,25 '+(id==="linea"?"test":id==="disertador"?"disert.":id==="cz8"?"coment.":"")+'</span>':''}).join("")+'</b><span class="tiny muted">'+(a.perfil&&a.perfil.curso?escH(a.perfil.curso)+' · ':'')+escH(a.grupo)+' · Línea '+(p.via==="b"?"2":p.via==="both"?"1 y 2":"1")+'</span></th>'+
      '<td><b>'+pc(p.t)+'</b>'+bar(p.t)+'</td><td>'+pc(p.th)+'</td><td>'+pc(p.tx)+'</td><td>'+pc(p.te)+'</td><td>'+pc(p.ds)+'</td><td class="tiny">'+hace(a.updated)+'</td></tr>'+
-     (open?'<tr class="pn-det"><td colspan="7"><div class="pn-auth">'+Object.entries(p.au||{}).map(([id,v])=>{const au=getA(id);return '<div class="pn-a"><span class="pg-av">'+(au?stick(id,26):'')+'</span><b>'+(au?au.name:id)+'</b><span>Vídeos '+pc(v.v)+'</span><span>Test '+(v.te==null?'—':String(v.te).replace(".",",")+' / 10')+'</span></div>'}).join("")+
+     (open?'<tr class="pn-det"><td colspan="7">'+radarPanel(p)+'<div class="pn-auth">'+Object.entries(p.au||{}).map(([id,v])=>{const au=getA(id);return '<div class="pn-a"><span class="pg-av">'+(au?stick(id,26):'')+'</span><b>'+(au?au.name:id)+'</b><span>Vídeos '+pc(v.v)+'</span><span>Test '+(v.te==null?'—':String(v.te).replace(".",",")+' / 10')+'</span></div>'}).join("")+
       '</div><p class="tiny muted" style="margin-top:8px">Disertación: '+(p.st||0)+' de 8 etapas superadas · Insignias: '+(p.ins||0)+' de '+INSIGNIAS.length+'.'+(p.pr||[]).map(id=>{const ib=INSIGNIAS.find(x=>x.id===id);return ib&&ib.premio?' <b>'+ib.n+': '+ib.premio.replace(/^Te has ganado /,'+')+'.</b>':''}).join("")+'</p></td></tr>':'');
    }).join("")+'</tbody></table></div>':'<div class="empty-state">'+(esLibre?'Todavía no hay alumnos por libre.':'Todavía no se ha unido nadie. Diles a tus alumnos que pulsen «Unirme a mi clase» en el Inicio.')+'</div>')+
   '</section>'+
@@ -8107,6 +8107,12 @@ function progData(){
 function setVia(v){store.set("via",v);route()}
 function pctTxt(x){return Math.round(x*100)+" %"}
 function pgBar(label,val,txt){return '<div class="pg-l"><span>'+label+'</span><div class="progress"><i style="width:'+(val===null?0:Math.round(val*100))+'%"></i></div><b>'+txt+'</b></div>'}
+// Radar del alumno en el panel del profesor, con los mismos seis apartados que ve él.
+function radarPanel(p){
+  if(!Array.isArray(p.est)||!p.est.length)return '<p class="tiny muted">Gráfico no disponible: el alumno debe entrar en «Mi evolución» para actualizarlo.</p>';
+  const nombres=["platon","descartes","nietzsche","ortega"].map(id=>getA(id).name).concat(["Disertación","Textos"]);
+  return '<div class="st-radar pn-radar">'+radarSVG(nombres.map((nombre,i)=>({nombre,val:p.est[i]||0})))+'</div>';
+}
 // Foto y nombre del alumno en el panel del profesor (si se ha registrado y lo ha puesto).
 function avatarPerfil(a){
   const p=a.perfil||{};
@@ -8181,18 +8187,23 @@ function statsEvolucion(){
     {nombre:"Textos",val:frac(todosTextos)||0}
   ]);
 }
-function statsHTML(){
-  const items=statsEvolucion();const n=items.length;const R=100,c=180;
+// Gráfico de araña a partir de seis valores {nombre,val} (0 a 1).
+function radarSVG(items){
+  const n=items.length;const R=100,c=180;
   const pt=(k,r)=>{const a=(-90+k*360/n)*Math.PI/180;return [c+r*Math.cos(a),c+r*Math.sin(a)]};
   const poly=f=>items.map((_,k)=>pt(k,f(k)).map(v=>v.toFixed(1)).join(",")).join(" ");
   const rejilla=[0.2,0.4,0.6,0.8,1].map(g=>'<polygon points="'+poly(()=>R*g)+'" fill="none" stroke="rgba(120,80,100,.18)"/>').join("");
   const ejes=items.map((_,k)=>{const [x,y]=pt(k,R);return '<line x1="'+c+'" y1="'+c+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="rgba(120,80,100,.18)"/>'}).join("");
   const datos='<polygon points="'+poly(k=>R*Math.max(0.04,items[k].val))+'" fill="rgba(214,85,143,.3)" stroke="#d6558f" stroke-width="2"/>';
   const etiquetas=items.map((it,k)=>{const [x,y]=pt(k,R+34);return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">'+escH(it.nombre)+'</text><text x="'+x.toFixed(1)+'" y="'+(y+15).toFixed(1)+'" text-anchor="middle" fill="#d6558f" font-size="11" font-weight="700">NIVEL '+nivelDe(it.val)+'</text>'}).join("");
+  return '<svg viewBox="0 0 360 360" role="img" aria-label="Radar de estadísticas">'+rejilla+ejes+datos+etiquetas+'</svg>';
+}
+function statsHTML(){
+  const items=statsEvolucion();
   const fuerte=items.reduce((a,b)=>b.val>a.val?b:a),debil=items.reduce((a,b)=>b.val<a.val?b:a);
   const barras=items.map(it=>{const p=Math.round(it.val*100);return '<div class="st-row"><div class="st-h"><b>'+escH(it.nombre)+'</b><span class="st-n">Nivel '+nivelDe(it.val)+' · '+NIVELES_TXT[nivelDe(it.val)]+'</span></div><div class="st-bar"><i style="width:'+p+'%"></i></div><div class="st-f">'+p+' %</div></div>'}).join("");
   return '<section class="card st-card"><div class="card-head"><h2>Tus estadísticas</h2><span class="tiny muted">Cada apartado sube de nivel con lo que trabajas</span></div>'+
-   '<div class="st-radar"><svg viewBox="0 0 360 360" role="img" aria-label="Radar de estadísticas">'+rejilla+ejes+datos+etiquetas+'</svg></div>'+
+   '<div class="st-radar">'+radarSVG(items)+'</div>'+
    '<details class="st-desp"><summary class="st-resumen">Tu punto fuerte: <b>'+escH(fuerte.nombre)+'</b>. Lo que más te conviene reforzar: <b>'+escH(debil.nombre)+'</b>.</summary>'+
    '<div class="st-bars">'+barras+'</div></details></section>';
 }

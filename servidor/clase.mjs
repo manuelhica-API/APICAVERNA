@@ -89,6 +89,7 @@ function progresoLimpio(p) {
     au[k] = { v: num(v.v), te: typeof v.te === "number" ? Math.max(0, Math.min(10, v.te)) : null };
   }
   return {
+    est: Array.isArray(p.est) ? p.est.slice(0, 6).map((x) => (typeof x === "number" && isFinite(x) ? Math.max(0, Math.min(1, x)) : 0)) : null,
     t: num(p.t), th: num(p.th), tx: num(p.tx), te: num(p.te), ds: num(p.ds),
     via: ["a", "b", "both"].includes(p.via) ? p.via : "a",
     st: Number.isInteger(p.st) ? Math.max(0, Math.min(20, p.st)) : 0,
