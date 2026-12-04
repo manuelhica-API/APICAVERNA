@@ -53,6 +53,7 @@ async function identificar(b, env) {
     if (idOk(id) && firma && firma === (await firmar(id, env.SESION_SECRET))) return { id, sesion: b.sesion };
     return null;
   }
+  if (typeof b.centro === "string") return identificarCentro(b, env);
   if (typeof b.idtoken === "string") {
     const correo = await correoDeGoogle(b.idtoken, env, b.libre === true);
     if (!correo) return null;
@@ -60,6 +61,24 @@ async function identificar(b, env) {
     return { id, sesion: id + "." + (await firmar(id, env.SESION_SECRET)) };
   }
   return null;
+}
+
+// Entrada con la cuenta del centro vía Apps Script: { centro: base64(correo|tiempo|azar), firma: HMAC-SHA256 }.
+// Caduca a los 5 minutos y solo acepta correos del dominio del centro.
+async function identificarCentro(b, env) {
+  if (!env.CENTRO_SECRET || typeof b.firma !== "string") return null;
+  let carga;
+  try { carga = atob(b.centro.replace(/-/g, "+").replace(/_/g, "/")); } catch { return null; }
+  const partes = carga.split("|");
+  if (partes.length !== 3) return null;
+  const correo = partes[0].toLowerCase();
+  const dominio = (env.DOMINIO_CLASE || "g.educaand.es").toLowerCase();
+  const edad = Date.now() - Number(partes[1]);
+  if (!(edad >= 0 && edad < 5 * 60 * 1000)) return null;
+  if (!correo.endsWith("@" + dominio)) return null;
+  if (b.firma !== (await firmar(carga, env.CENTRO_SECRET))) return null;
+  const id = await sha256hex(correo);
+  return { id, sesion: id + "." + (await firmar(id, env.SESION_SECRET)) };
 }
 
 function progresoLimpio(p) {
