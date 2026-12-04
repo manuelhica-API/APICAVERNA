@@ -1060,6 +1060,21 @@ select.cm-in{appearance:auto;background-color:var(--surface);color:var(--ink);fo
 .ct-t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ct-fecha{width:150px;flex:none;font:inherit;font-size:13px;padding:4px 6px}
 .ct-tog{flex:none;width:28px;height:28px;border:0;background:transparent;font-size:16px;cursor:pointer;color:inherit}
+.clase-aviso{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 22px;margin-bottom:18px;border:1.5px solid #d6558f}
+.clase-aviso b{display:block;font-size:18px;margin-bottom:4px}
+.st-radar{max-width:340px;margin:4px auto 8px}
+.st-radar svg{width:100%;height:auto;overflow:visible}
+.st-desp{margin:0 0 12px}
+.st-resumen{display:block;width:fit-content;margin:0 auto;padding:10px 18px;border:1.5px solid #d6558f;border-radius:999px;font-size:14px;cursor:pointer;list-style:none;text-align:center;background:rgba(214,85,143,.08)}
+.st-resumen::-webkit-details-marker{display:none}
+.st-resumen::after{content:"Ver detalle ▾";display:block;margin-top:4px;font-size:12px;font-weight:700;color:#d6558f}
+.st-desp[open] .st-resumen::after{content:"Ocultar ▴"}
+.st-row{margin:12px 0}
+.st-h{display:flex;justify-content:space-between;gap:8px;font-size:15px;align-items:baseline}
+.st-n{font-size:12px;color:#d6558f;font-weight:700}
+.st-bar{height:8px;border-radius:999px;background:rgba(120,80,100,.14);overflow:hidden;margin-top:6px}
+.st-bar i{display:block;height:100%;background:#d6558f;border-radius:999px}
+.st-f{font-size:12px;color:#888;text-align:right;margin-top:2px}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -1672,6 +1687,7 @@ const ESSAYS = [
 ];
 
 const ICONS = {
+  evol:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/></svg>',
  home:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/></svg>',
  text:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>',
  pen:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>',
@@ -1904,7 +1920,7 @@ const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const words = s => (s.trim().match(/\S+/g)||[]).length;
 
 /* ============ NAVEGACIÓN ============ */
-const NAV = [["inicio","Inicio","home"],["comentario","Comentario","text"],["disertacion","Disertación","pen"],["test","Test","test"]];
+const NAV = [["inicio","Inicio","home"],["comentario","Comentario","text"],["disertacion","Disertación","pen"],["test","Test","test"],["evolucion","Mi evolución","evol"]];
 function renderNav(active){
   const html = NAV.map(([k,l,i])=>'<a href="#'+k+'" class="'+(active===k?"on":"")+'">'+ICONS[i]+'<span>'+l+'</span></a>').join("");
   document.getElementById("sidenav").innerHTML = html + '<a href="#examen" class="'+(active==="examen"?"on":"")+'">'+ICONS.exam+'<span>El examen</span></a>';
@@ -1923,6 +1939,7 @@ function route(){
   else if(h.startsWith("entrena-")){section="disertacion";v.innerHTML=viewDzStage(+h.slice(8));bindDzStage(+h.slice(8))}
   else if(h==="test"){v.innerHTML=viewTest()}
   else if(h==="examen"){v.innerHTML=viewExamen()}
+  else if(h==="evolucion"){v.innerHTML=viewEvolucion()}
   else if(h==="profe"){section="inicio";v.innerHTML=viewProfe()}
   else if(h==="insignias"){section="inicio";v.innerHTML=viewInsignias()}
   else {section="inicio";v.innerHTML=viewInicio()}
@@ -1954,23 +1971,19 @@ function viewInicio(){
   const avgTxt = s.avg===null? '0,0' : s.avg.toFixed(1).replace(".",",");
   const recent = s.hist.slice(-5).reverse();
   const dzp=dzProg(); const dzDoneN=DZ_STAGES.filter(x=>dzDone(dzp,x.n)).length;
-  return topbar("","")+
+  return topbar("","")+claseHomeHTML()+
   '<nav class="home4" aria-label="Secciones">'+
     '<a class="h4" href="#comentario"><span class="ic">'+ICONS.text+'</span><b>Comentario</b><span class="d">Textos de los 8 filósofos, teoría y práctica corregida</span><span class="s">Parte II · Cuestión 1</span></a>'+
     '<a class="h4" href="#disertacion"><span class="ic">'+ICONS.pen+'</span><b>Disertación</b><span class="d">Entrenador paso a paso y práctica de escritura</span><span class="s">'+(dzDoneN?dzDoneN+'/'+DZ_STAGES.length+' etapas superadas':'Parte I · 2,5 pts')+'</span></a>'+
     '<a class="h4" href="#test"><span class="ic">'+ICONS.test+'</span><b>Test</b><span class="d">Preguntas de repaso con explicación</span><span class="s">'+(s.avg===null?'Sin hacer':'Media: '+avgTxt+' / 10')+'</span></a>'+
     '<a class="h4" href="#examen"><span class="ic">'+ICONS.exam+'</span><b>El examen</b><span class="d">Estructura, puntuación y reparto del tiempo</span><span class="s">90 minutos</span></a>'+
   '</nav>'+
-  pdiaHTML()+
   installCardHTML()+
   '<section class="card"><div class="card-head"><h2>Ocho filósofos, dos líneas</h2><a href="#comentario">Ver todos</a></div>'+
     '<p class="small muted" style="margin-bottom:14px">En la Parte II salen dos textos, uno de cada línea temática. Eliges uno.</p>'+
     ["a","b"].map(b=>'<div class="lineblock"><div class="lb-head"><span class="chip '+b+'">Línea '+(b==="a"?"1":"2")+'</span><b>'+lineTitle[b]+'</b></div>'+
       '<div class="lb-row">'+byLine(b).map(a=>'<a class="mini big-ph" href="#autor-'+a.id+'"><span class="ph-av">'+stick(a.id,80)+'</span>'+'<span>'+a.name+'<small>'+a.era+'</small></span></a>').join("")+'</div></div>').join("")+
     '</section>'+
-  progressHTML()+
-  claseCardHTML()+
-  insigniasHTML()+
   '<div class="grid2">'+
    '<section class="card"><div class="card-head"><h2>Así es el examen</h2><a href="#examen">Detalles</a></div>'+
     '<div class="list">'+
@@ -7711,7 +7724,7 @@ async function claseCargarGrupos(){
 // Vuelta desde el Apps Script: guarda la firma en memoria y quita los datos de la barra de direcciones.
 function leerRetornoCentro(){
   const p=new URLSearchParams(location.search);const c=p.get("centro"),f=p.get("firma");
-  if(c&&f){window._centro={centro:c,firma:f,t:Date.now()};history.replaceState(null,"",location.pathname+location.hash)}
+  if(c&&f){window._centro={centro:c,firma:f,t:Date.now()};history.replaceState(null,"",location.pathname+"#evolucion")}
   try{window._pendForm=JSON.parse(sessionStorage.getItem("caverna:claseForm")||"null");sessionStorage.removeItem("caverna:claseForm")}catch(e){window._pendForm=null}
 }
 function guardarFormCentro(){
@@ -8087,6 +8100,51 @@ function progData(){
 function setVia(v){store.set("via",v);route()}
 function pctTxt(x){return Math.round(x*100)+" %"}
 function pgBar(label,val,txt){return '<div class="pg-l"><span>'+label+'</span><div class="progress"><i style="width:'+(val===null?0:Math.round(val*100))+'%"></i></div><b>'+txt+'</b></div>'}
+function viewEvolucion(){
+  return topbar("Mi evolución","Tu progreso en Caverna",["inicio","Inicio"])+
+  statsHTML()+
+  progressHTML()+
+  claseCardHTML()+
+  insigniasHTML();
+}
+// Estadísticas: seis apartados (cuatro filósofos, disertación y textos), cada uno de 0 a 5 niveles.
+const NIVELES_TXT=["Sin empezar","Inicial","En marcha","Avanzado","Dominado","Maestro"];
+const nivelDe=v=>Math.min(5,Math.floor(v*5));
+function statsEvolucion(){
+  const seen=seenGet();const best=store.get("best",{});
+  const frac=arr=>arr.length?arr.filter(i=>seen[i]).length/arr.length:null;
+  const textosDe=id=>(TEXTOS[id]||[]).filter(t=>t.yt).map(t=>t.yt).concat(TEXTOS_RESUMEN[id]?[TEXTOS_RESUMEN[id].yt]:[]);
+  const medias=arr=>arr.filter(x=>x!==null);
+  const porFilosofo=["platon","descartes","nietzsche","ortega"].map(id=>{
+    const partes=medias([frac((VIDEOS[id]||[]).map(v=>v.id)),frac(textosDe(id)),best[id]!==undefined?best[id]/10:null]);
+    return {nombre:getA(id).name,val:partes.length?partes.reduce((a,b)=>a+b,0)/partes.length:0};
+  });
+  const todosTextos=AUTHORS.flatMap(a=>textosDe(a.id));
+  return porFilosofo.concat([
+    {nombre:"Disertación",val:progData().ds||0},
+    {nombre:"Textos",val:frac(todosTextos)||0}
+  ]);
+}
+function statsHTML(){
+  const items=statsEvolucion();const n=items.length;const R=100,c=180;
+  const pt=(k,r)=>{const a=(-90+k*360/n)*Math.PI/180;return [c+r*Math.cos(a),c+r*Math.sin(a)]};
+  const poly=f=>items.map((_,k)=>pt(k,f(k)).map(v=>v.toFixed(1)).join(",")).join(" ");
+  const rejilla=[0.2,0.4,0.6,0.8,1].map(g=>'<polygon points="'+poly(()=>R*g)+'" fill="none" stroke="rgba(120,80,100,.18)"/>').join("");
+  const ejes=items.map((_,k)=>{const [x,y]=pt(k,R);return '<line x1="'+c+'" y1="'+c+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="rgba(120,80,100,.18)"/>'}).join("");
+  const datos='<polygon points="'+poly(k=>R*Math.max(0.04,items[k].val))+'" fill="rgba(214,85,143,.3)" stroke="#d6558f" stroke-width="2"/>';
+  const etiquetas=items.map((it,k)=>{const [x,y]=pt(k,R+34);return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle" fill="currentColor" font-size="13" font-weight="700">'+escH(it.nombre)+'</text><text x="'+x.toFixed(1)+'" y="'+(y+15).toFixed(1)+'" text-anchor="middle" fill="#d6558f" font-size="11" font-weight="700">NIVEL '+nivelDe(it.val)+'</text>'}).join("");
+  const fuerte=items.reduce((a,b)=>b.val>a.val?b:a),debil=items.reduce((a,b)=>b.val<a.val?b:a);
+  const barras=items.map(it=>{const p=Math.round(it.val*100);return '<div class="st-row"><div class="st-h"><b>'+escH(it.nombre)+'</b><span class="st-n">Nivel '+nivelDe(it.val)+' · '+NIVELES_TXT[nivelDe(it.val)]+'</span></div><div class="st-bar"><i style="width:'+p+'%"></i></div><div class="st-f">'+p+' %</div></div>'}).join("");
+  return '<section class="card st-card"><div class="card-head"><h2>Tus estadísticas</h2><span class="tiny muted">Cada apartado sube de nivel con lo que trabajas</span></div>'+
+   '<div class="st-radar"><svg viewBox="0 0 360 360" role="img" aria-label="Radar de estadísticas">'+rejilla+ejes+datos+etiquetas+'</svg></div>'+
+   '<details class="st-desp"><summary class="st-resumen">Tu punto fuerte: <b>'+escH(fuerte.nombre)+'</b>. Lo que más te conviene reforzar: <b>'+escH(debil.nombre)+'</b>.</summary>'+
+   '<div class="st-bars">'+barras+'</div></details></section>';
+}
+// En Inicio, solo un aviso pequeño si el alumno aún no se ha registrado.
+function claseHomeHTML(){
+  if(store.get("clase",null)||store.get("claseHide",false))return '';
+  return '<section class="card clase-aviso"><div><b>¿Quieres seguir tu progreso?</b><span class="small muted">Regístrate con tu cuenta de Google. Tu progreso se guarda aunque cambies de dispositivo.</span></div><a class="btn primary" href="#evolucion">Regístrate</a></section>';
+}
 function progressHTML(){
   const d=progData();
   const viaName={a:"Línea 1 · "+lineTitle.a.toLowerCase(),b:"Línea 2 · "+lineTitle.b.toLowerCase(),both:"las dos líneas (8 filósofos)"}[d.via];
