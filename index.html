@@ -7793,7 +7793,7 @@ function claseCardHTML(){
   setTimeout(claseCargarGrupos,0);
   setTimeout(initClaseGoogle,0);
   return '<section class="card clase-card" id="claseCard"><div class="clase-row"><span class="clase-ic" aria-hidden="true">'+ICONS_CLASE+'</span>'+
-    '<div class="clase-txt"><b>¿Quieres seguir tu progreso?</b><span class="small muted">Es opcional. Entra con tu cuenta del centro y tu progreso se guarda aunque cambies de dispositivo. Si te unes a una clase, tu profe solo verá tus porcentajes y el alias que elijas, nunca tus respuestas.</span></div></div>'+
+    '<div class="clase-txt"><b>¿Quieres seguir tu progreso?</b><span class="small muted">Es opcional. Si ya te registraste antes, entra con la misma cuenta y recuperarás tu progreso y tu ficha. Tu progreso se guarda aunque cambies de dispositivo. Si te unes a una clase, tu profe solo verá tus porcentajes y el alias que elijas, nunca tus respuestas.</span></div></div>'+
     '<form class="clase-form" id="claseForm">'+
       '<div class="field"><label for="clTipo">¿Te unes a una clase?</label><select class="cm-in" id="clTipo"><option value="clase"'+(!c||c.grupo!=="Por libre"?' selected':'')+'>Sí, con el código de mi profe</option><option value="libre"'+(c&&c.grupo==="Por libre"?' selected':'')+'>No, me registro por libre</option></select></div>'+
       '<div class="field" id="clCodBox"><label for="clCod">Código de clase</label><input class="cm-in" id="clCod" autocomplete="off" value="'+escH(store.get("codigo",""))+'" placeholder="El que te ha dado tu profe" required></div>'+
@@ -8116,9 +8116,9 @@ function viewEvolucion(){
   perfilCargar();
   return topbar("Mi evolución","Tu progreso en Caverna",["inicio","Inicio"])+
   fichaHTML()+
+  claseCardHTML()+
   statsHTML()+
   progressHTML()+
-  claseCardHTML()+
   insigniasHTML();
 }
 // Ficha personal: nombre, curso y foto (se guarda en este dispositivo).
