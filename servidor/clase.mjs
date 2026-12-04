@@ -132,6 +132,18 @@ function aperturasLimpias(x) {
   return out;
 }
 
+// Ficha personal (nombre, curso y foto): va en su propia clave, así sobrevive a «salir» y no sale en el progreso.
+const FOTO_MAX_CHARS = 120000;
+function perfilLimpio(b) {
+  const texto = (v, n) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, "").trim().slice(0, n) : "");
+  let foto = "";
+  if (typeof b.foto === "string" && b.foto) {
+    if (b.foto.length > FOTO_MAX_CHARS || !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.foto)) return null;
+    foto = b.foto;
+  }
+  return { nombre: texto(b.nombre, 40), curso: texto(b.curso, 30), foto };
+}
+
 const NO_SESION = "Inicia sesión con tu cuenta del centro";
 
 export async function clase(req, env, store) {
@@ -197,12 +209,31 @@ export async function clase(req, env, store) {
     return json(200, { ok: true, aperturas: limpio });
   }
 
+  if (b.action === "perfilGuardar") {
+    const yo = await identificar(b, env);
+    if (!yo) return json(401, { error: NO_SESION });
+    const p = perfilLimpio(b);
+    if (!p) return json(400, { error: "Foto no válida" });
+    await store.set("perfil:" + yo.id, { id: "perfil:" + yo.id, ...p, updated: Date.now() });
+    return json(200, { ok: true });
+  }
+
+  if (b.action === "perfilLeer") {
+    const yo = await identificar(b, env);
+    if (!yo) return json(401, { error: NO_SESION });
+    const rec = await store.get("perfil:" + yo.id);
+    return json(200, { ok: true, perfil: rec ? { nombre: rec.nombre || "", curso: rec.curso || "", foto: rec.foto || "" } : null });
+  }
+
   if (b.action === "panel") {
     const clave = env.PROFE_CLAVE || "";
     if (!clave || b.clave !== clave) return json(403, { error: "Contraseña incorrecta" });
-    const alumnos = (await store.all())
+    const alumnos = await Promise.all((await store.all())
       .filter((x) => x && x.progreso)
-      .map(({ copia, ...resto }) => resto);
+      .map(async ({ copia, ...resto }) => {
+        const p = await store.get("perfil:" + resto.id);
+        return p ? { ...resto, perfil: { nombre: p.nombre || "", curso: p.curso || "", foto: p.foto || "" } } : resto;
+      }));
     return json(200, { ok: true, alumnos });
   }
 

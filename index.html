@@ -1064,6 +1064,13 @@ select.cm-in{appearance:auto;background-color:var(--surface);color:var(--ink);fo
 .clase-aviso b{display:block;font-size:18px;margin-bottom:4px}
 .st-radar{max-width:340px;margin:4px auto 8px}
 .st-radar svg{width:100%;height:auto;overflow:visible}
+.ficha{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.ficha-foto{width:76px;height:76px;flex:none;border-radius:50%;border:2px dashed #d6558f;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;color:#d6558f;background:rgba(214,85,143,.06);font-size:24px;line-height:1}
+.ficha-foto .tiny{font-size:11px;font-weight:700;margin-top:2px}
+.ficha-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.ficha-datos{flex:1;min-width:0;display:grid;gap:6px}
+.ficha-datos .cm-in{width:100%}
+.pn-av{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}
 .st-desp{margin:0 0 12px}
 .st-resumen{display:block;width:fit-content;margin:0 auto;padding:10px 18px;border:1.5px solid #d6558f;border-radius:999px;font-size:14px;cursor:pointer;list-style:none;text-align:center;background:rgba(214,85,143,.08)}
 .st-resumen::-webkit-details-marker{display:none}
@@ -8007,7 +8014,7 @@ function viewProfe(){
   '<section class="card"><div class="card-head"><h2>'+(esLibre?'Alumnos por libre':'Alumnos')+'</h2><span class="tiny muted">Toca un alumno para ver el detalle</span></div>'+
   (list.length?'<div class="pn-wrap"><table class="pn-table"><thead><tr>'+th("alias","Alumno")+th("t","Total")+th("th","Teoría")+th("tx","Textos")+th("te","Test")+th("ds","Disert.")+th("ultima","Última vez")+'</tr></thead><tbody>'+
    list.map(a=>{const p=a.progreso,open=panelState.abierto===a.id;
-    return '<tr class="pn-row'+(open?' open':'')+'" data-palumno="'+escH(a.id)+'" tabindex="0" aria-expanded="'+open+'"><th scope="row"><b>'+escH(a.alias)+(p.pr||[]).map(id=>{const ib=INSIGNIAS.find(x=>x.id===id);return ib&&ib.premio?' <span class="pn-premio" title="'+ib.n+': '+ib.premio+'">+0,25 '+(id==="linea"?"test":id==="disertador"?"disert.":id==="cz8"?"coment.":"")+'</span>':''}).join("")+'</b><span class="tiny muted">'+escH(a.grupo)+' · Línea '+(p.via==="b"?"2":p.via==="both"?"1 y 2":"1")+'</span></th>'+
+    return '<tr class="pn-row'+(open?' open':'')+'" data-palumno="'+escH(a.id)+'" tabindex="0" aria-expanded="'+open+'"><th scope="row"><b>'+avatarPerfil(a)+escH(a.alias)+(p.pr||[]).map(id=>{const ib=INSIGNIAS.find(x=>x.id===id);return ib&&ib.premio?' <span class="pn-premio" title="'+ib.n+': '+ib.premio+'">+0,25 '+(id==="linea"?"test":id==="disertador"?"disert.":id==="cz8"?"coment.":"")+'</span>':''}).join("")+'</b><span class="tiny muted">'+(a.perfil&&a.perfil.curso?escH(a.perfil.curso)+' · ':'')+escH(a.grupo)+' · Línea '+(p.via==="b"?"2":p.via==="both"?"1 y 2":"1")+'</span></th>'+
      '<td><b>'+pc(p.t)+'</b>'+bar(p.t)+'</td><td>'+pc(p.th)+'</td><td>'+pc(p.tx)+'</td><td>'+pc(p.te)+'</td><td>'+pc(p.ds)+'</td><td class="tiny">'+hace(a.updated)+'</td></tr>'+
      (open?'<tr class="pn-det"><td colspan="7"><div class="pn-auth">'+Object.entries(p.au||{}).map(([id,v])=>{const au=getA(id);return '<div class="pn-a"><span class="pg-av">'+(au?stick(id,26):'')+'</span><b>'+(au?au.name:id)+'</b><span>Vídeos '+pc(v.v)+'</span><span>Test '+(v.te==null?'—':String(v.te).replace(".",",")+' / 10')+'</span></div>'}).join("")+
       '</div><p class="tiny muted" style="margin-top:8px">Disertación: '+(p.st||0)+' de 8 etapas superadas · Insignias: '+(p.ins||0)+' de '+INSIGNIAS.length+'.'+(p.pr||[]).map(id=>{const ib=INSIGNIAS.find(x=>x.id===id);return ib&&ib.premio?' <b>'+ib.n+': '+ib.premio.replace(/^Te has ganado /,'+')+'.</b>':''}).join("")+'</p></td></tr>':'');
@@ -8100,12 +8107,61 @@ function progData(){
 function setVia(v){store.set("via",v);route()}
 function pctTxt(x){return Math.round(x*100)+" %"}
 function pgBar(label,val,txt){return '<div class="pg-l"><span>'+label+'</span><div class="progress"><i style="width:'+(val===null?0:Math.round(val*100))+'%"></i></div><b>'+txt+'</b></div>'}
+// Foto y nombre del alumno en el panel del profesor (si se ha registrado y lo ha puesto).
+function avatarPerfil(a){
+  const p=a.perfil||{};
+  return (p.foto?'<img class="pn-av" src="'+p.foto+'" alt="">':'')+(p.nombre?'<span class="pn-nom">'+escH(p.nombre)+'</span> · ':'');
+}
 function viewEvolucion(){
+  perfilCargar();
   return topbar("Mi evolución","Tu progreso en Caverna",["inicio","Inicio"])+
+  fichaHTML()+
   statsHTML()+
   progressHTML()+
   claseCardHTML()+
   insigniasHTML();
+}
+// Ficha personal: nombre, curso y foto (se guarda en este dispositivo).
+function fichaHTML(){
+  const p=store.get("perfil",{});const foto=store.get("perfilFoto","");
+  return '<section class="card ficha"><label class="ficha-foto" title="Subir foto">'+
+   (foto?'<img src="'+foto+'" alt="Tu foto">':'<span aria-hidden="true">+</span><span class="tiny">Foto</span>')+
+   '<input type="file" accept="image/*" hidden onchange="subirFoto(this)"></label>'+
+   '<div class="ficha-datos">'+(store.get("clase",null)?'':'<span class="tiny muted">Regístrate y se guardará en tu cuenta, aunque cambies de dispositivo.</span>')+
+   '<input class="cm-in" id="fiNom" maxlength="40" placeholder="Tu nombre" aria-label="Nombre" value="'+escH(p.nombre||"")+'" onchange="guardarFicha()">'+
+   '<input class="cm-in" id="fiCur" maxlength="30" placeholder="Curso (ej. 2º Bach. A)" aria-label="Curso" value="'+escH(p.curso||"")+'" onchange="guardarFicha()"></div></section>';
+}
+function guardarFicha(){
+  store.set("perfil",{nombre:document.getElementById("fiNom").value.trim(),curso:document.getElementById("fiCur").value.trim()});
+  perfilSubir();
+}
+// Ficha en la cuenta del alumno (solo si está registrado). Sin registro, se queda en este dispositivo.
+function perfilSubir(){
+  const c=store.get("clase",null);if(!c)return;
+  const p=store.get("perfil",{});
+  claseApi({action:"perfilGuardar",sesion:c.sesion,nombre:p.nombre||"",curso:p.curso||"",foto:store.get("perfilFoto","")}).catch(()=>{});
+}
+let perfilCargado=false;
+function perfilCargar(){
+  const c=store.get("clase",null);if(!c||perfilCargado)return;perfilCargado=true;
+  claseApi({action:"perfilLeer",sesion:c.sesion}).then(r=>{
+    const p=r&&r.perfil;if(!p)return;
+    if(p.nombre||p.curso||p.foto){
+      store.set("perfil",{nombre:p.nombre,curso:p.curso});
+      if(p.foto)store.set("perfilFoto",p.foto);
+      if(location.hash==="#evolucion")route();
+    }else if(store.get("perfil",{}).nombre||store.get("perfilFoto","")){perfilSubir()}
+  }).catch(()=>{});
+}
+function subirFoto(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  const url=URL.createObjectURL(f);const img=new Image();
+  img.onload=()=>{const S=160,cv=document.createElement("canvas");cv.width=S;cv.height=S;
+    const m=Math.min(img.width,img.height);
+    cv.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);
+    store.set("perfilFoto",cv.toDataURL("image/jpeg",0.85));URL.revokeObjectURL(url);perfilSubir();route();};
+  img.onerror=()=>URL.revokeObjectURL(url);
+  img.src=url;
 }
 // Estadísticas: seis apartados (cuatro filósofos, disertación y textos), cada uno de 0 a 5 niveles.
 const NIVELES_TXT=["Sin empezar","Inicial","En marcha","Avanzado","Dominado","Maestro"];
