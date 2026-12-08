@@ -81,6 +81,18 @@ async function identificarCentro(b, env) {
   return { id, sesion: id + "." + (await firmar(id, env.SESION_SECRET)) };
 }
 
+// Aciertos en preguntas de vídeo: { idVideo: { ok, r (contestadas), n (total) } }.
+function vqLimpio(x) {
+  if (!x || typeof x !== "object" || Array.isArray(x)) return null;
+  const out = {};
+  const n = (y) => (Number.isInteger(y) ? Math.max(0, Math.min(99, y)) : 0);
+  for (const [k, v] of Object.entries(x).slice(0, 30)) {
+    if (!/^[\w-]{6,20}$/.test(k) || !v || typeof v !== "object") continue;
+    out[k] = { ok: n(v.ok), r: n(v.r), n: n(v.n) };
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 function progresoLimpio(p) {
   if (!p || typeof p !== "object") return null;
   const au = {};
@@ -89,6 +101,7 @@ function progresoLimpio(p) {
     au[k] = { v: num(v.v), te: typeof v.te === "number" ? Math.max(0, Math.min(10, v.te)) : null };
   }
   return {
+    vq: vqLimpio(p.vq),
     est: Array.isArray(p.est) ? p.est.slice(0, 6).map((x) => (typeof x === "number" && isFinite(x) ? Math.max(0, Math.min(1, x)) : 0)) : null,
     t: num(p.t), th: num(p.th), tx: num(p.tx), te: num(p.te), ds: num(p.ds),
     via: ["a", "b", "both"].includes(p.via) ? p.via : "a",

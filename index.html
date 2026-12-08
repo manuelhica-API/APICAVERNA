@@ -1070,6 +1070,8 @@ select.cm-in{appearance:auto;background-color:var(--surface);color:var(--ink);fo
 .ficha-foto img{width:100%;height:100%;object-fit:cover;display:block}
 .ficha-datos{flex:1;min-width:0;display:grid;gap:6px}
 .ficha-datos .cm-in{width:100%}
+.pn-vq{display:grid;gap:4px;margin:8px 0}
+.pn-vq span{font-size:13px}
 .pn-av{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}
 .st-desp{margin:0 0 12px}
 .st-resumen{display:block;width:fit-content;margin:0 auto;padding:10px 18px;border:1.5px solid #d6558f;border-radius:999px;font-size:14px;cursor:pointer;list-style:none;text-align:center;background:rgba(214,85,143,.08)}
@@ -1770,6 +1772,13 @@ const VIDEOS = {
   {id:"o-V_jOcDqzk",n:2,title:"Ontología",sub:"Mundo sensible y mundo de las Ideas"},
   {id:"_SOrtbJ35Tk",n:3,title:"Epistemología",sub:"Opinión, ciencia y reminiscencia"},
   {id:"MuwayR8x4VQ",n:4,title:"Ética y Política",sub:"Virtud, justicia y Estado ideal"}
+ ],
+ descartes:[
+  {id:"igjeIJLEIzc",n:1,title:"El origen de la modernidad",sub:"Humanismo, nueva ciencia y autonomía de la razón"},
+  {id:"Z4YRmQEw0qc",n:2,title:"El racionalismo",sub:"Razón, ideas innatas y deducción"},
+  {id:"uS7xB3QyIV4",n:3,title:"Descartes: el método cartesiano",sub:"Duda metódica y reglas del método"},
+  {id:"4Jea7ox6MLE",n:4,title:"Descartes: del yo a Dios",sub:"El cogito y la prueba de la existencia de Dios"},
+  {id:"L5jXb0dx7XI",n:5,title:"Descartes: las tres sustancias",sub:"Res cogitans, res extensa y Dios"}
  ]
 };
 if(/netlify\.app$/.test(location.hostname))document.documentElement.classList.add("netlify"); // deja sitio al cartel «Powered by Netlify»
@@ -1790,7 +1799,7 @@ function videoThumb(a,v){
   '</svg>';
 }
 const VQ_PUNTOS=2, VQ_MIN=3;
-const VQ_VERT=["2qzqIl6kXc8","o-V_jOcDqzk","_SOrtbJ35Tk","MuwayR8x4VQ"];
+const VQ_VERT=["2qzqIl6kXc8","o-V_jOcDqzk","_SOrtbJ35Tk","MuwayR8x4VQ","igjeIJLEIzc","L5jXb0dx7XI"];
 const VIDEO_QUIZ={
  "o-V_jOcDqzk":[
   {t:60,q:"Según Platón, ¿qué son las Ideas?",o:["Conceptos que nos formamos en la mente","Ideas que existen con independencia de quien las piense","Palabras que los hombres acordaron para entenderse","Copias imperfectas de las cosas sensibles"],c:1,e:"Son la realidad misma y existen por sí mismas, aunque nadie las piense."},
@@ -1819,6 +1828,41 @@ const VIDEO_QUIZ={
   {t:240,q:"¿Qué partes del alma son mortales según Platón?",o:["Solo la racional, que se separa del cuerpo","Ninguna: las tres sobreviven a la muerte","La racional y la irascible, por igual","La irascible y la concupiscible, ligadas al cuerpo"],c:3,e:"Están pegadas al cuerpo y mueren con él. Solo la racional es inmortal."},
   {t:315,q:"En el mito del carro alado, ¿qué representa el auriga?",o:["El alma concupiscible, que busca el placer","El alma racional, que debe llevar las riendas","El caballo blanco, noble y obediente","El caballo negro, rebelde y testarudo"],c:1,e:"El auriga es la razón, y su tarea es mantener el control del carro."},
   {t:380,q:"Según el cierre, ¿por qué dice Platón que la realidad entera está partida en dos?",o:["Hay un mundo de átomos y otro de sombras","Hay un mundo de la razón y otro de la fe","Hay un mundo de las Ideas y otro sensible","Hay un mundo de los dioses y otro de los hombres"],c:2,e:"Existe el mundo inteligible de las Ideas y el mundo sensible de las cosas que vemos."}
+ ],
+ "igjeIJLEIzc":[
+  {t:17,q:"¿Qué papel tenía la filosofía medieval respecto a la teología?",o:["Era independiente y enfrentada a ella","No tenía relación con la teología","Era una ciencia menor que la teología","Estaba al servicio de la teología"],c:3,e:"La escolástica medieval se ponía al servicio de la fe y de la teología."},
+  {t:33,q:"¿Cómo se llama el movimiento que, desde el siglo XV, puso en el centro al ser humano y recuperó los textos clásicos?",o:["Escolástica","Humanismo","Ilustración","Positivismo"],c:1,e:"El humanismo renacentista recuperó los textos clásicos y dio valor al ser humano."},
+  {t:54,q:"¿Qué significa que la razón sea autónoma en la modernidad?",o:["Que no necesita ninguna prueba","Que solo sirve para asuntos prácticos","Que no la limitan la tradición, la autoridad ni la fe","Que debe obedecer a la Iglesia"],c:2,e:"La razón se convierte en juez de lo verdadero y lo justo, sin someterse a la tradición ni a la autoridad."},
+  {t:89,q:"¿Qué cambió con Copérnico y Galileo en la forma de explicar la naturaleza?",o:["Se apoyaron en la autoridad de Aristóteles","Explicaron todo con la fe revelada","Usaron las matemáticas y la observación","Dejaron de estudiar el cielo"],c:2,e:"Describieron la naturaleza con matemáticas y observación, y no solo con la autoridad de los antiguos."},
+  {t:123,q:"¿En qué siglo se suele situar el inicio de la filosofía moderna?",o:["Siglo XVII","Siglo XIII","Siglo XVIII","Siglo XX"],c:0,e:"Con Descartes, en el siglo XVII, se marca el inicio habitual de la filosofía moderna."}
+ ],
+ "Z4YRmQEw0qc":[
+  {t:76,q:"¿Cuál de estos pensadores es racionalista?",o:["Hume","Berkeley","Spinoza","Locke"],c:2,e:"Spinoza, junto con Descartes y Leibniz, es uno de los grandes racionalistas del siglo XVII."},
+  {t:79,q:"¿Qué filósofo empirista defendió que las ideas proceden de la experiencia?",o:["Spinoza","Leibniz","Locke","Malebranche"],c:2,e:"Locke sostuvo que la mente es como una tabla rasa que se llena con la experiencia."},
+  {t:95,q:"¿Qué sostiene el racionalismo sobre el origen del conocimiento?",o:["Que todo procede de la experiencia sensible","Que la razón es fuente de conocimiento, al menos en parte","Que el conocimiento es imposible","Que solo es válido lo revelado"],c:1,e:"Para el racionalismo, la razón aporta conocimientos propios, no solo lo que llega por los sentidos."},
+  {t:115,q:"¿Qué son las ideas innatas para Descartes?",o:["Ideas que aprendemos en la escuela","Recuerdos de una vida anterior","Ideas que la sociedad nos impone","Ideas que tenemos desde el origen, como la de Dios"],c:3,e:"Son ideas que forman parte de nuestra naturaleza racional desde el inicio, como la de Dios o la de extensión."},
+  {t:134,q:"¿Qué método prefieren los racionalistas para llegar a verdades seguras?",o:["La deducción a partir de ideas claras y distintas","La inducción a partir de observaciones","La intuición mística","La tradición de los antepasados"],c:0,e:"Parten de ideas claras y distintas y deducen de ellas el resto del saber."}
+ ],
+ "uS7xB3QyIV4":[
+  {t:126,q:"¿Cuántas reglas del método propone Descartes en el Discurso del método?",o:["Dos","Tres","Cuatro","Seis"],c:2,e:"Son cuatro: evidencia, análisis, síntesis y enumeración."},
+  {t:129,q:"¿Qué dice la regla de la evidencia?",o:["Dividir cada dificultad en partes","No admitir como verdadero lo que no se conoce con claridad y distinción","Empezar por lo más complejo","Hacer recuentos sin omitir nada"],c:1,e:"Solo se acepta como verdadero lo que se presenta de forma clara y distinta a la mente."},
+  {t:147,q:"¿Qué propone la regla de la enumeración?",o:["Revisar los pasos para no omitir ninguno","Empezar siempre por lo más complejo","Usar solo la intuición y no la razón","Escribir todo en latín"],c:0,e:"Hay que repasar el proceso de forma completa para asegurar que no falta ningún paso."},
+  {t:155,q:"¿Qué es la duda metódica?",o:["Dudar para no tomar decisiones","Dudar solo de los sentidos","Dudar para demostrar la fe","Dudar de todo lo que pueda ser falso, para encontrar un fundamento seguro"],c:3,e:"Es una duda provisional y sistemática que busca una verdad indudable, no una duda que se queda en escepticismo."},
+  {t:157,q:"¿Qué pretende alcanzar Descartes con la duda?",o:["La certeza de que nada puede conocerse","La confirmación de la tradición","Una verdad indudable que sirva de fundamento","Una filosofía basada en la opinión"],c:2,e:"La duda sirve para hallar un primer principio firme sobre el que construir el resto del saber."}
+ ],
+ "4Jea7ox6MLE":[
+  {t:5,q:"¿Qué verdad indudable encuentra Descartes al dudar de todo?",o:["Dios existe, luego pienso","Todo lo que veo es real","Pienso, luego existo","Los sentidos nunca engañan"],c:2,e:"Quien duda piensa, y quien piensa existe: es el cogito."},
+  {t:66,q:"Según Descartes, ¿qué es una idea?",o:["Una lente transparente que muestra las cosas tal como son","Una representación, como una fotografía, que la mente contempla","Una sustancia que existe por sí misma","Una copia exacta de cada cosa del mundo"],c:1,e:"Para Descartes no vemos el mundo directamente, sino la idea que tenemos de él."},
+  {t:91,q:"¿Qué tres tipos de ideas distingue Descartes?",o:["Simples, compuestas y abstractas","Claras, confusas y oscuras","Adventicias, facticias e innatas","Sensibles, racionales y divinas"],c:2,e:"Las adventicias vienen de fuera, las facticias las construye la mente y las innatas están en el propio pensamiento."},
+  {t:160,q:"¿Por qué la idea de Dios sirve para probar su existencia?",o:["Porque la transmite la tradición","Porque es la idea más sencilla","Porque la enseña la Iglesia","Porque un ser imperfecto no pudo causar la idea de un ser perfecto"],c:3,e:"Según Descartes, la causa de una idea debe tener al menos tanta perfección como la idea misma."},
+  {t:178,q:"¿Qué tipo de argumento usa Descartes a partir de la idea de perfección?",o:["Cosmológico de Aristóteles","Teleológico o del diseño","Empírico","Ontológico"],c:3,e:"Parte de la idea de Dios para deducir su existencia, por eso se llama argumento ontológico."}
+ ],
+ "L5jXb0dx7XI":[
+  {t:49,q:"¿Qué sustancia es infinita y causa de las demás?",o:["La res cogitans","La res extensa","La naturaleza","Dios"],c:3,e:"Dios es la sustancia infinita y perfecta, de la que dependen las demás."},
+  {t:55,q:"¿Cuáles son las tres sustancias de Descartes?",o:["Alma, cuerpo y Dios","Razón, fe y experiencia","Materia, forma y espíritu","Mente, sensación y ley"],c:0,e:"Res cogitans, res extensa y Dios, la sustancia infinita."},
+  {t:61,q:"Según Descartes, ¿cómo se llama la esencia de cada sustancia?",o:["Modo","Atributo","Accidente","Forma"],c:1,e:"La esencia de cada sustancia es su atributo: el pensamiento para el alma y la extensión para el cuerpo."},
+  {t:66,q:"¿Qué caracteriza a la res extensa?",o:["Pensar y dudar","Tener voluntad libre","Ocupar un lugar en el espacio y ser divisible","Ser infinita y eterna"],c:2,e:"La extensión es la propiedad del cuerpo: ocupa espacio y se puede dividir."},
+  {t:102,q:"¿Qué problema plantea el dualismo cartesiano?",o:["Cómo se calcula una raíz cuadrada","Cómo se relacionan la mente y el cuerpo","Cómo se demuestra la existencia de Dios","Cómo se forman las ideas"],c:1,e:"Si mente y cuerpo son sustancias distintas, cuesta explicar cómo interactúan."}
  ]
 };
 function vqState(id){return store.get("vq:"+id,{ans:{}})}
@@ -1871,7 +1915,7 @@ function vqShow(el,p,id,i){
     const fb=box.querySelector(".vq-fb");fb.hidden=false;
     fb.innerHTML="<b>"+(ok?"✔ Correcto · +"+VQ_PUNTOS+" puntos":"✖ No era esa · 0 puntos")+"</b> "+esc(x.e)+' <button type="button" class="btn primary vq-next">Seguir viendo</button>';
     fb.querySelector(".vq-next").addEventListener("click",()=>{
-      box.hidden=true;box.innerHTML="";p.playVideo();vqUpdate(el,id);
+      box.hidden=true;box.innerHTML="";if(x.t!=null)p.playVideo();vqUpdate(el,id);
     });
     vqUpdate(el,id);
   }));
@@ -1892,11 +1936,12 @@ function mountVideoQuizzes(){
         if(typeof p.getIframe!=="function"||!p.getIframe())return;
         if(typeof p.getPlayerState!=="function")return;
         const estado=p.getPlayerState();
-        if(estado!==1&&estado!==3)return;
+        if(estado!==1&&estado!==3&&estado!==0)return;
         const now=p.getCurrentTime(),st=vqState(id);
-        const i=qz.findIndex((x,k)=>!st.ans[k]&&now>=x.t);
+        // t:null → la pregunta sale al terminar el vídeo (estado 0)
+        const i=qz.findIndex((x,k)=>!st.ans[k]&&(x.t==null?estado===0:now>=x.t));
         if(i<0)return;
-        if(now-qz[i].t>2)p.seekTo(qz[i].t,true);
+        if(qz[i].t!=null&&now-qz[i].t>2)p.seekTo(qz[i].t,true);
         p.pauseVideo();
         vqShow(el,p,id,i);
       },400);
@@ -7771,7 +7816,8 @@ async function claseApi(body){
 function claseSnapshot(){
   const d=progData();const r2=x=>x===null?null:Math.round(x*100)/100;
   const rc=rachas();
-  return {est:statsEvolucion().map(x=>r2(x.val)),t:r2(d.total),th:r2(d.thp),tx:r2(d.txp),te:r2(d.testPct),ds:r2(d.ds),via:d.via,st:d.stages,rc:rc.actual,rcm:rc.best,ins:Object.keys(store.get("insignias",{})).length,pr:INSIGNIAS.filter(b=>b.premio&&store.get("insignias",{})[b.id]).map(b=>b.id),
+  const vq=Object.fromEntries(Object.keys(VIDEO_QUIZ).map(id=>{const s=vqStatus(id);return [id,{ok:s.ok,r:Object.keys(vqState(id).ans).length,n:s.total}]}));
+  return {est:statsEvolucion().map(x=>r2(x.val)),vq,t:r2(d.total),th:r2(d.thp),tx:r2(d.txp),te:r2(d.testPct),ds:r2(d.ds),via:d.via,st:d.stages,rc:rc.actual,rcm:rc.best,ins:Object.keys(store.get("insignias",{})).length,pr:INSIGNIAS.filter(b=>b.premio&&store.get("insignias",{})[b.id]).map(b=>b.id),
     au:Object.fromEntries(d.rows.map(r=>{const tot=r.th[1]+r.tx[1];return [r.a.id,{te:r.test===undefined?null:Math.round(r.test*10)/10,v:tot?r2((r.th[0]+r.tx[0])/tot):null}]}))};
 }
 let claseLastSent=null,claseTimer=null;
@@ -8017,7 +8063,7 @@ function viewProfe(){
     return '<tr class="pn-row'+(open?' open':'')+'" data-palumno="'+escH(a.id)+'" tabindex="0" aria-expanded="'+open+'"><th scope="row"><b>'+avatarPerfil(a)+escH(a.alias)+(p.pr||[]).map(id=>{const ib=INSIGNIAS.find(x=>x.id===id);return ib&&ib.premio?' <span class="pn-premio" title="'+ib.n+': '+ib.premio+'">+0,25 '+(id==="linea"?"test":id==="disertador"?"disert.":id==="cz8"?"coment.":"")+'</span>':''}).join("")+'</b><span class="tiny muted">'+(a.perfil&&a.perfil.curso?escH(a.perfil.curso)+' · ':'')+escH(a.grupo)+' · Línea '+(p.via==="b"?"2":p.via==="both"?"1 y 2":"1")+'</span></th>'+
      '<td><b>'+pc(p.t)+'</b>'+bar(p.t)+'</td><td>'+pc(p.th)+'</td><td>'+pc(p.tx)+'</td><td>'+pc(p.te)+'</td><td>'+pc(p.ds)+'</td><td class="tiny">'+hace(a.updated)+'</td></tr>'+
      (open?'<tr class="pn-det"><td colspan="7">'+radarPanel(p)+'<div class="pn-auth">'+Object.entries(p.au||{}).map(([id,v])=>{const au=getA(id);return '<div class="pn-a"><span class="pg-av">'+(au?stick(id,26):'')+'</span><b>'+(au?au.name:id)+'</b><span>Vídeos '+pc(v.v)+'</span><span>Test '+(v.te==null?'—':String(v.te).replace(".",",")+' / 10')+'</span></div>'}).join("")+
-      '</div><p class="tiny muted" style="margin-top:8px">Disertación: '+(p.st||0)+' de 8 etapas superadas · Insignias: '+(p.ins||0)+' de '+INSIGNIAS.length+'.'+(p.pr||[]).map(id=>{const ib=INSIGNIAS.find(x=>x.id===id);return ib&&ib.premio?' <b>'+ib.n+': '+ib.premio.replace(/^Te has ganado /,'+')+'.</b>':''}).join("")+'</p></td></tr>':'');
+      '</div>'+vqPanelHTML(p)+'<p class="tiny muted" style="margin-top:8px">Disertación: '+(p.st||0)+' de 8 etapas superadas · Insignias: '+(p.ins||0)+' de '+INSIGNIAS.length+'.'+(p.pr||[]).map(id=>{const ib=INSIGNIAS.find(x=>x.id===id);return ib&&ib.premio?' <b>'+ib.n+': '+ib.premio.replace(/^Te has ganado /,'+')+'.</b>':''}).join("")+'</p></td></tr>':'');
    }).join("")+'</tbody></table></div>':'<div class="empty-state">'+(esLibre?'Todavía no hay alumnos por libre.':'Todavía no se ha unido nadie. Diles a tus alumnos que pulsen «Unirme a mi clase» en el Inicio.')+'</div>')+
   '</section>'+
   '<div class="btnrow"><button type="button" class="btn ghost" data-pact="refrescar">Actualizar</button><button type="button" class="link-btn" data-pact="salir">Cerrar sesión</button></div>';
@@ -8107,6 +8153,12 @@ function progData(){
 function setVia(v){store.set("via",v);route()}
 function pctTxt(x){return Math.round(x*100)+" %"}
 function pgBar(label,val,txt){return '<div class="pg-l"><span>'+label+'</span><div class="progress"><i style="width:'+(val===null?0:Math.round(val*100))+'%"></i></div><b>'+txt+'</b></div>'}
+// Aciertos en las preguntas de los vídeos, para el profesor.
+function vqPanelHTML(p){
+  const entradas=Object.entries(p.vq||{}).filter(([,v])=>v&&v.r);
+  if(!entradas.length)return '';
+  return '<div class="pn-vq"><b>Preguntas de vídeo</b>'+entradas.map(([id,v])=>{const vid=Object.values(VIDEOS).flat().find(x=>x.id===id);return '<span>'+esc(vid?vid.title:id)+': '+v.ok+' de '+v.n+' acertadas ('+v.r+' contestadas)</span>'}).join('')+'</div>';
+}
 // Radar del alumno en el panel del profesor, con los mismos seis apartados que ve él.
 function radarPanel(p){
   if(!Array.isArray(p.est)||!p.est.length)return '<p class="tiny muted">Gráfico no disponible: el alumno debe entrar en «Mi evolución» para actualizarlo.</p>';
