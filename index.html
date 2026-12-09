@@ -7421,7 +7421,7 @@ const CZ_GENERICAS=[
  "El texto trata sobre el pensamiento del autor y sus ideas más importantes.",
  "Se explica que el conocimiento es algo muy importante para el ser humano."
 ];
-const CZ_KIND=Object.assign({},DZ_KIND,{write:"Escribe"});
+const CZ_KIND=Object.assign({},DZ_KIND,{write:"Escribe",ia:"Comentario con IA"});
 const CZ_TYPES=Object.assign({},DZ_TYPES,{
  tap:Object.assign({},DZ_TYPES.tap,{render(ex){return DZ_TYPES.tap.render(ex).replace('class="dz-tap"','class="dz-tap cz-chips"')}}),
  write:{
@@ -7430,6 +7430,34 @@ const CZ_TYPES=Object.assign({},DZ_TYPES,{
   check(root,ex){const ta=root.querySelector("textarea");ta.disabled=true;const r=checkGroups(ta.value,ex.grupos);return r.total?r.hit/r.total:0}
  }
 });
+CZ_TYPES.ia={
+  render(ex){return '<div style="display:flex;flex-direction:column;gap:10px">'+
+    '<label class="tiny muted">Idea principal, con tus palabras</label><textarea class="cm-in cz-ia-p" rows="2" aria-label="Idea principal"></textarea>'+
+    '<label class="tiny muted">Ideas secundarias</label><textarea class="cm-in cz-ia-s" rows="2" aria-label="Ideas secundarias"></textarea>'+
+    '<label class="tiny muted">Explicación: desarrolla la idea principal y la secundaria, cita el texto y relaciona las ideas con el pensamiento del autor (mínimo 25 palabras)</label><textarea class="cm-in cz-ia-e" rows="7" aria-label="Explicación"></textarea>'+
+    '<span class="tiny muted cz-ia-c">0 palabras</span></div>'},
+  init(root,ex,ready){
+    const p=root.querySelector(".cz-ia-p"),s=root.querySelector(".cz-ia-s"),e=root.querySelector(".cz-ia-e"),c=root.querySelector(".cz-ia-c");
+    const upd=()=>{const n=(e.value.trim().match(/\S+/g)||[]).length;c.textContent=n+(n===1?" palabra":" palabras");ready(!!p.value.trim()&&n>=25)};
+    [p,s,e].forEach(x=>x.oninput=upd);
+  },
+  check(root,ex){
+    const val=sel=>root.querySelector(sel).value;
+    const P=val(".cz-ia-p"),S=val(".cz-ia-s"),E=val(".cz-ia-e");
+    root.querySelectorAll("textarea").forEach(t=>t.disabled=true);
+    const f=ex.frag;
+    return fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({autor:ex.autor,referencia:f.ref,texto:f.texto,ref_principal:f.principal.modelo,ref_secundaria:f.secundaria.modelo,conexion:f.conexion,principal:P,secundaria:S,explicacion:E,codigo:store.get("codigo","")})})
+      .then(r=>{if(r.status===401)throw new Error("codigo");if(r.status===503)throw new Error("saturada");if(!r.ok)throw new Error("http "+r.status);return r.json()})
+      .then(d=>{const pt=d.puntuacion_apartados||{},F=d.feedback_por_apartado||{};
+        const nota=Number(d.nota_total||0),fmt=x=>Number(x||0).toFixed(2).replace(".",",");
+        const html='<p><b>'+fmt(nota)+' / 2,50</b> según el baremo de la PAU</p>'+
+          '<p><b>Idea principal ('+fmt(pt.idea_principal)+' / 0,75):</b> '+esc(F.idea_principal||"")+'</p>'+
+          '<p><b>Ideas secundarias ('+fmt(pt.ideas_secundarias)+' / 0,25):</b> '+esc(F.ideas_secundarias||"")+'</p>'+
+          '<p><b>Explicación ('+fmt(pt.explicacion)+' / 1,50):</b> '+esc(F.explicacion||"")+'</p>';
+        return {sc:Math.min(1,nota/2.5),html};
+      });
+  }
+};
 function czProg(){return store.get("cz",{})}
 function czAut(id){const p=czProg();return p[id]||{s:{},all:false}}
 function czSave(id,o){const p=czProg();p[id]=o;store.set("cz",p)}
@@ -7494,6 +7522,10 @@ function czExEscribe(f){
     hint:"Una o dos frases. No copies el texto: di qué defiende el autor y por qué.",
     grupos:f.principal.grupos,exp:"Una buena formulación sería: «"+f.principal.modelo+"». Se comprueba que aparezcan las ideas clave, aunque uses otras palabras."};
 }
+function czExIA(f,id){
+  return {type:"ia",frag:f,autor:getA(id).name,ask:"Escribe el comentario de la Cuestión 1.ª de este fragmento: idea principal, ideas secundarias y explicación.",
+    hint:"Baremo: idea principal 0,75 · ideas secundarias 0,25 · explicación 1,50. Traduce las metáforas a categorías filosóficas y cita el texto al explicarlo.",exp:""};
+}
 const CZ_GEN={
  1:(id,f,g)=>[czExProblema(f),czExProblema(g)],
  2:(id,f,g)=>[czExConceptos(f,id),czExConceptos(g,id)],
@@ -7502,7 +7534,7 @@ const CZ_GEN={
  5:(id,f,g)=>[czExDistingue(f,id)],
  6:(id,f,g)=>[czExConexion(f),czExConexion(g)],
  7:(id,f,g)=>[czExEscribe(f)],
- 8:(id,f,g)=>[czExProblema(f),czExConceptos(f,id),czExPrincipal(f,id),czExSecundaria(f,id),czExConexion(f),czExEscribe(f)]
+ 8:(id,f,g)=>[czExProblema(f),czExConceptos(f,id),czExPrincipal(f,id),czExSecundaria(f,id),czExConexion(f),czExEscribe(f),czExIA(f,id)]
 };
 function czHubHTML(a){
   const o=czAut(a.id);const n=COMMENTS[a.id].length;
@@ -7556,19 +7588,30 @@ function czRunStage(a,n,host,back){
     T.init(body,ex,ok=>{cb.disabled=!ok});
     document.getElementById("czhintbtn").onclick=()=>document.getElementById("czhint").classList.toggle("on");
     cb.onclick=()=>{
-      const sc=T.check(body,ex);st.scores.push(sc);
-      const full=sc>=.999,zero=sc<=0;
-      const head=full?"¡Correcto!":zero?"No es correcto":"Casi: "+Math.round(sc*100)+" % bien";
-      document.getElementById("czfb").innerHTML='<div class="feedback '+(full?"ok":"bad")+'"><b>'+head+'</b>'+(ex.type==="choice"?ex._why:esc(ex.exp))+'</div>';
-      document.getElementById("czhintbtn").remove();
-      cb.textContent=st.i<exs.length-1?"Siguiente":"Ver resultado";
-      cb.onclick=()=>{st.i++;if(st.i<exs.length)show();else finish(false);host.scrollIntoView({block:"start",behavior:"smooth"})};
-      cb.focus({preventScroll:true});
+      const res=T.check(body,ex);
+      const apply=(sc,fbHTML)=>{st.scores.push(sc);
+        const full=sc>=.999,zero=sc<=0;
+        const head=full?"¡Correcto!":zero?"No es correcto":"Casi: "+Math.round(sc*100)+" % bien";
+        document.getElementById("czfb").innerHTML='<div class="feedback '+(full?"ok":"bad")+'"><b>'+head+'</b>'+(fbHTML||(ex.type==="choice"?ex._why:esc(ex.exp)))+'</div>';
+        const hb=document.getElementById("czhintbtn");if(hb)hb.remove();
+        cb.textContent=st.i<exs.length-1?"Siguiente":"Ver resultado";
+        cb.onclick=()=>{st.i++;if(st.i<exs.length)show();else finish(false);host.scrollIntoView({block:"start",behavior:"smooth"})};
+        cb.disabled=false;cb.focus({preventScroll:true});
+      };
+      if(res&&typeof res.then==="function"){
+        cb.disabled=true;cb.textContent="Corrigiendo con IA…";
+        res.then(r=>apply(r.sc,r.html)).catch(err=>{
+          const msg=err&&err.message==="codigo"?"Pide a tu profesor el código de clase para usar la corrección con IA (pestaña Comentario).":err&&err.message==="saturada"?"La corrección con IA está saturada ahora mismo. Prueba en unos minutos.":"No se ha podido corregir con IA. Revisa la conexión y vuelve a pulsar Comprobar.";
+          document.getElementById("czfb").innerHTML='<div class="feedback bad"><b>Sin corregir</b> '+esc(msg)+'</div>';
+          body.querySelectorAll("textarea").forEach(t=>t.disabled=false);
+          cb.disabled=false;cb.textContent="Comprobar";
+        });
+      } else apply(res);
     };
   };
   const finish=(timeout)=>{
     if(fin)return;fin=true;czStop();
-    const score=st.scores.reduce((x,y)=>x+y,0)/exs.length*10;
+    const W=exs.reduce((x,e)=>x+(e.type==="ia"?4:1),0);const score=exs.reduce((x,e,i)=>x+(st.scores[i]||0)*(e.type==="ia"?4:1),0)/W*10;
     const o=czAut(a.id);const prev=o.s[n];o.s[n]={best:Math.max(score,prev?prev.best:0),last:score,t:(prev?prev.t:0)+1};czSave(a.id,o);
     actividad();stat("entrenador-comentario-"+n);
     const passed=score>=6;const nextS=CZ_STAGES.find(x=>x.n===n+1);
