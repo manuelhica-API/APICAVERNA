@@ -146,7 +146,7 @@ function aperturasLimpias(x) {
   return out;
 }
 
-// Ficha personal (nombre, curso y foto): va en su propia clave, así sobrevive a «salir» y no sale en el progreso.
+// Ficha personal (nombre, curso y foto): va en su propia clave, así sobrevive a "salir" y no sale en el progreso.
 const FOTO_MAX_CHARS = 120000;
 function perfilLimpio(b) {
   const texto = (v, n) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, "").trim().slice(0, n) : "");
@@ -166,7 +166,7 @@ export async function clase(req, env, store) {
   try { b = await req.json(); } catch { return json(400, { error: "Petición no válida" }); }
   const codigoClase = env.CODIGO_CLASE || "";
   const grupos = (env.GRUPOS || "2º Bach A").split(",").map((g) => limpia(g, 12)).filter(Boolean);
-  // El código solo es necesario para unirse a una clase; los alumnos «por libre» no lo necesitan.
+  // El código solo es necesario para unirse a una clase; los alumnos "por libre" no lo necesitan.
   const codigoOk = () => !codigoClase || b.codigo === codigoClase || b.libre === true;
 
   if (b.action === "grupos") return json(200, { ok: true, grupos });

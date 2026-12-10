@@ -1,9 +1,9 @@
-# Caverna · cómo publicarla con corrección por IA
+# Caverna "� cómo publicarla con corrección por IA
 
 Esta carpeta contiene:
 
 - `index.html` → la web completa.
-- `netlify/functions/corregir.mjs` → el «intermediario», que guarda la clave de la API y corrige la Explicación.
+- `netlify/functions/corregir.mjs` → el ""intermediario"", que guarda la clave de la API y corrige la Explicación.
 - `netlify.toml` → le indica a Netlify dónde está cada cosa.
 
 ## 1. Clave de la API de Gemini

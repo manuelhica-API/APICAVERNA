@@ -12,7 +12,7 @@ const LIMITES = {
 };
 const MAX_CARACTERES_PARTE = 3000;
 
-const SYSTEM_PROMPT = `Eres un corrector experto de la Parte I (disertación filosófica) de la PAU de Historia de la Filosofía de Andalucía. Corriges con los criterios de la ficha «Preparación PAU» de Manuel Higueras.
+const SYSTEM_PROMPT = `Eres un corrector experto de la Parte I (disertación filosófica) de la PAU de Historia de la Filosofía de Andalucía. Corriges con los criterios de la ficha "Preparación PAU" de Manuel Higueras.
 
 CRITERIOS (evalúa cada uno con un nivel: "conseguido", "parcial" o "no_conseguido"):
 1. CONTENIDO: adecuación de los contenidos al tema. Las ideas elegidas se ajustan a la pregunta.
@@ -116,7 +116,7 @@ export async function corregirDisertacion(request, env) {
   for (const clave of Object.keys(LIMITES)) {
     const texto = String(datos[clave] || "");
     if (texto.length > MAX_CARACTERES_PARTE) {
-      return json({ error: `La parte «${LIMITES[clave].etiqueta}» es demasiado larga` }, 400);
+      return json({ error: `La parte "${LIMITES[clave].etiqueta}" es demasiado larga` }, 400);
     }
     const palabras = contarPalabras(texto);
     partes[clave] = {

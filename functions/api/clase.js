@@ -1,7 +1,7 @@
 // Cloudflare Pages: /api/clase (el código está en servidor/clase.mjs). Datos en Cloudflare KV, enlazado como CLASE.
 import { clase } from "../../servidor/clase.mjs";
 export const onRequest = ({ request, env }) => {
-  if (!env.CLASE) return new Response(JSON.stringify({ error: "Falta enlazar el espacio KV «CLASE» en Cloudflare" }), { status: 500, headers: { "Content-Type": "application/json; charset=utf-8" } });
+  if (!env.CLASE) return new Response(JSON.stringify({ error: "Falta enlazar el espacio KV \"CLASE\" en Cloudflare" }), { status: 500, headers: { "Content-Type": "application/json; charset=utf-8" } });
   const kv = env.CLASE;
   const store = {
     get: (id) => kv.get(id, { type: "json" }),
