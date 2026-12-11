@@ -8480,13 +8480,61 @@ function radarSVG(items){
 }
 function statsHTML(){
   const items=statsEvolucion();
+  window._st3dItems=items;st3d.nodos=null;
   const fuerte=items.reduce((a,b)=>b.val>a.val?b:a),debil=items.reduce((a,b)=>b.val<a.val?b:a);
   const barras=items.map(it=>{const p=Math.round(it.val*100);return '<div class="st-row"><div class="st-h"><b>'+escH(it.nombre)+'</b><span class="st-n">Nivel '+nivelDe(it.val)+' · '+NIVELES_TXT[nivelDe(it.val)]+'</span></div><div class="st-bar"><i style="width:'+p+'%"></i></div><div class="st-f">'+p+' %</div></div>'}).join("");
   return '<section class="card st-card"><div class="card-head"><h2>Tus estadísticas</h2><span class="tiny muted">Cada apartado sube de nivel con lo que trabajas</span></div>'+
-   '<div class="st-radar">'+radarSVG(items)+'</div>'+
+   '<div class="seg st-vista" role="tablist"><button type="button" role="tab" class="on" aria-selected="true" data-stvista="2d">2D</button><button type="button" role="tab" aria-selected="false" data-stvista="3d">3D</button></div>'+
+   '<div class="st-radar" id="stRadar">'+radarSVG(items)+'</div>'+
+   '<div class="st-3d" id="st3d" hidden><svg id="st3dSvg" viewBox="0 0 380 330" role="img" aria-label="Tu progreso en 3D" style="display:block;width:100%;touch-action:none;cursor:grab"></svg><p class="tiny muted" style="text-align:center;margin:4px 0 0">Arrastra para girar. Toca un nodo para ver su porcentaje.</p><p id="st3dDet" class="small" style="text-align:center;min-height:1.4em;margin:4px 0 0"></p></div>'+
    '<details class="st-desp"><summary class="st-resumen">Tu punto fuerte: <b>'+escH(fuerte.nombre)+'</b>. Lo que más te conviene reforzar: <b>'+escH(debil.nombre)+'</b>.</summary>'+
    '<div class="st-bars">'+barras+'</div></details></section>';
 }
+// Vista 3D de Mi evolución: tú en el centro y cada apartado alrededor; el tamaño crece con el progreso (área).
+const st3d={ang:0.3,tilt:-0.2,sel:-1,drag:false,lx:0,ly:0,on:false,nodos:null,init:false};
+function st3dNodos(items){const n=items.length||1;return items.map((it,i)=>{const y=1-2*(i+0.5)/n,r=Math.sqrt(1-y*y),th=i*2.399963;return {k:it.nombre,v:Math.round((it.val||0)*100),x:Math.cos(th)*r*95,y:y*95,z:Math.sin(th)*r*95}})}
+function st3dProj(x,y,z){const cy=Math.cos(st3d.ang),sy=Math.sin(st3d.ang);const x1=x*cy+z*sy,z1=-x*sy+z*cy;const cx=Math.cos(st3d.tilt),sx=Math.sin(st3d.tilt);const y1=y*cx-z1*sx,z2=y*sx+z1*cx;const f=900/(900-z2);return {x:190+x1*f,y:165+y1*f,f:f,d:(z2+100)/200}}
+function st3dMezcla(s){const b=[240,196,212],a=[184,51,106];return "rgb("+b.map((v,i)=>Math.round(v+(a[i]-v)*s/100)).join(",")+")"}
+function st3dDibuja(){
+  const el=document.getElementById("st3dSvg");if(!el||!st3d.nodos)return;
+  const c=st3dProj(0,0,0);let h='<ellipse cx="190" cy="165" rx="150" ry="120" fill="#fbe6ef" fill-opacity="0.7" stroke="none"/>';
+  const pts=st3d.nodos.map(o=>({o:o,p:st3dProj(o.x,o.y,o.z)}));
+  pts.forEach(q=>{h+='<line x1="'+c.x.toFixed(1)+'" y1="'+c.y.toFixed(1)+'" x2="'+q.p.x.toFixed(1)+'" y2="'+q.p.y.toFixed(1)+'" stroke="#c9a3b4" stroke-width="0.5" stroke-opacity="'+(0.6*(0.3+0.7*q.p.d)).toFixed(2)+'"/>'});
+  h+='<circle cx="'+c.x.toFixed(1)+'" cy="'+c.y.toFixed(1)+'" r="'+(14*c.f).toFixed(1)+'" fill="#4a1430"/>';
+  h+='<text x="'+c.x.toFixed(1)+'" y="'+(c.y+4).toFixed(1)+'" text-anchor="middle" font-size="12" fill="#ffffff" font-family="sans-serif">Tú</text>';
+  pts.sort((A,B)=>A.p.d-B.p.d).forEach(q=>{
+    const r=(3+13*Math.sqrt(q.o.v/100))*q.p.f,on=st3d.sel===q.o.k;
+    const op=0.35+0.65*q.p.d;
+    h+='<circle cx="'+q.p.x.toFixed(1)+'" cy="'+q.p.y.toFixed(1)+'" r="'+(on?r+2:r).toFixed(1)+'" fill="'+st3dMezcla(q.o.v)+'" fill-opacity="'+op.toFixed(2)+'"'+(on?' stroke="#4a1430" stroke-width="1"':'')+'/>';
+    h+='<text x="'+q.p.x.toFixed(1)+'" y="'+(q.p.y+r+12).toFixed(1)+'" text-anchor="middle" font-size="11" fill="#2a1420" fill-opacity="'+(0.45+0.55*q.p.d).toFixed(2)+'" font-family="sans-serif">'+escH(q.o.k)+'</text>'});
+  el.innerHTML=h;
+}
+function st3dLoop(){if(!st3d.on)return;if(!st3d.drag)st3d.ang+=0.0006;st3dDibuja();requestAnimationFrame(st3dLoop)}
+function st3dIniciar(){
+  if(!st3d.nodos)st3d.nodos=st3dNodos(window._st3dItems||[]);
+  if(st3d.init)return;st3d.init=true;
+  const svg=document.getElementById("st3dSvg");
+  svg.addEventListener("pointerdown",e=>{st3d.drag=true;st3d.lx=e.clientX;st3d.ly=e.clientY;svg.setPointerCapture(e.pointerId)});
+  svg.addEventListener("pointermove",e=>{if(!st3d.drag)return;st3d.ang+=(e.clientX-st3d.lx)*0.01;st3d.tilt=Math.max(-0.9,Math.min(0.4,st3d.tilt+(e.clientY-st3d.ly)*0.008));st3d.lx=e.clientX;st3d.ly=e.clientY});
+  svg.addEventListener("pointerup",e=>{
+    st3d.drag=false;
+    if(Math.abs(e.clientX-st3d.lx)<3){
+      const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*380/r.width,y=(e.clientY-r.top)*330/r.height;
+      let best=null,bd=18;
+      st3d.nodos.forEach(o=>{const p=st3dProj(o.x,o.y,o.z),d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=o}});
+      if(best){st3d.sel=best.k;document.getElementById("st3dDet").textContent=best.k+": "+best.v+" %"}
+    }
+  });
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-stvista]");if(!b)return;
+  const v=b.dataset.stvista;
+  document.querySelectorAll("[data-stvista]").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-selected",on?"true":"false")});
+  document.getElementById("stRadar").hidden=v==="3d";
+  document.getElementById("st3d").hidden=v!=="3d";
+  if(v==="3d"){st3dIniciar();if(!st3d.on){st3d.on=true;requestAnimationFrame(st3dLoop)}}
+  else st3d.on=false;
+});
 // En Inicio, solo un aviso pequeño si el alumno aún no se ha registrado.
 function claseHomeHTML(){
   if(store.get("clase",null)||store.get("claseHide",false))return '';
