@@ -8003,10 +8003,13 @@ function restaurarFormCentro(){
 function aplicarTipo(){
   const t=document.getElementById("clTipo");if(!t)return;
   const v=t.value,clase=v==="clase",firmado=!!v&&!!(window._gcred||window._centro);
-  const on=(id,ok)=>{const el=document.getElementById(id);if(el)el.hidden=!ok};
+  const on=(id,ok)=>{const el=document.getElementById(id);if(el){el.hidden=!ok;el.style.display=ok?"":"none"}};
   const req=(id,ok)=>{const el=document.getElementById(id);if(el)el.required=ok};
-  on("clGoogleBox",!!v);on("clCodBox",clase&&firmado);on("clGruBox",clase&&firmado);on("clAliBox",firmado);on("clBtns",firmado);
-  req("clCod",clase&&firmado);req("clGru",clase&&firmado);req("clAli",firmado);
+  const libre=v==="libre",al=document.getElementById("clAli");
+  if(libre){document.getElementById("clAliLbl").textContent="Nombre y apellidos";al.placeholder="Antonio Pérez";document.getElementById("clAliHint").textContent="Así sabrá tu profe quién has entrado."}
+  else{document.getElementById("clAliLbl").textContent="Alias";al.placeholder="Tu número de lista o un apodo";document.getElementById("clAliHint").textContent="No pongas tu nombre completo: con que tu profe te reconozca basta."}
+  on("clGoogleBox",!!v);on("clCodBox",clase&&firmado);on("clGruBox",clase&&firmado);on("clAliBox",firmado&&!libre);on("clBtns",firmado);
+  req("clCod",clase&&firmado);req("clGru",clase&&firmado);req("clAli",firmado&&!libre);
   const tx=document.getElementById("clGoogleTxt");
   if(tx)tx.textContent=clase?"Entra con tu cuenta @g.educaand.es. Sirve para recuperar tu progreso en otro dispositivo; tu profe no ve tu correo.":"Entra con tu cuenta de Google (Gmail). Sirve para recuperar tu progreso en otro dispositivo; tu profe no ve tu correo.";
   if(v&&!firmado)initClaseGoogle();
@@ -8061,7 +8064,7 @@ function claseCardHTML(){
       '<div class="field" id="clGoogleBox" hidden><label>Verificación de Google</label><span class="tiny muted" id="clGoogleTxt">Sirve para recuperar tu progreso en otro dispositivo; tu profe no ve tu correo.</span><div id="clGoogle" style="margin-top:8px"></div><p class="tiny" id="clCuenta" hidden></p></div>'+
       '<div class="field" id="clCodBox" hidden><label for="clCod">Código de clase</label><input class="cm-in" id="clCod" autocomplete="off" value="'+escH(store.get("codigo",""))+'" placeholder="El que te ha dado tu profe"></div>'+
       '<div class="field" id="clGruBox" hidden><label for="clGru">Grupo</label><select class="cm-in" id="clGru">'+GRUPOS_DEF.map(x=>'<option'+(c&&x===c.grupo?' selected':'')+'>'+escH(x)+'</option>').join("")+'</select></div>'+
-      '<div class="field" id="clAliBox" hidden><label for="clAli">Alias</label><input class="cm-in" id="clAli" maxlength="24" value="'+escH(c?c.alias:"")+'" placeholder="Tu número de lista o un apodo"><span class="tiny muted">No pongas tu nombre completo: con que tu profe te reconozca basta.</span></div>'+
+      '<div class="field" id="clAliBox" hidden><label for="clAli" id="clAliLbl">Alias</label><input class="cm-in" id="clAli" maxlength="24" value="'+escH(c?c.alias:"")+'" placeholder="Tu número de lista o un apodo"><span class="tiny muted" id="clAliHint">No pongas tu nombre completo: con que tu profe te reconozca basta.</span></div>'+
       '<p class="small clase-err" id="clErr" hidden></p>'+
       '<div class="btnrow" id="clBtns" hidden><button type="submit" class="btn primary">'+(c?"Guardar cambios":"Unirme")+'</button><button type="button" class="link-btn" data-clase="'+(c?"cancelarCambio":"ocultar")+'">'+(c?"Cancelar":"Ahora no")+'</button></div>'+
     '</form></section>';
@@ -8093,6 +8096,7 @@ function initClaseGoogle(intento=0){
     const v=(document.getElementById("clTipo")||{}).value;
     if(v==="clase"&&!/@g\.educaand\.es$/i.test(p.email||"")){window._gcred=null;if(cu){cu.textContent="Para unirte a una clase necesitas tu cuenta @g.educaand.es. Elige esa cuenta.";cu.hidden=false}return}
     window._gcred=resp.credential;
+    window._gnombre=p.name||p.given_name||"";
     if(cu){cu.textContent="Sesión iniciada como "+(p.email||"tu cuenta");cu.hidden=false}
     box.innerHTML="";
     aplicarTipo();
@@ -8140,7 +8144,7 @@ document.addEventListener("submit",async e=>{
   const tipoElegido=document.getElementById("clTipo").value;
   if(!tipoElegido){const ef=document.getElementById("clErr");ef.textContent="Elige cómo te registras.";ef.hidden=false;return}
   const libre=tipoElegido==="libre";
-  const cod=libre?"":document.getElementById("clCod").value.trim(),gru=libre?"Por libre":(document.getElementById("clGru")||{value:""}).value.trim(),ali=document.getElementById("clAli").value.trim();
+  const cod=libre?"":document.getElementById("clCod").value.trim(),gru=libre?"Por libre":(document.getElementById("clGru")||{value:""}).value.trim(),ali=libre?(window._gnombre||""):document.getElementById("clAli").value.trim();
   const err=document.getElementById("clErr");err.hidden=true;
   if((!libre&&!cod)||!gru||!ali){err.textContent=gru?"Rellena todos los campos.":"Elige tu grupo.";err.hidden=false;return}
   if(!window._gcred&&!window._centro){err.textContent="Primero entra con tu cuenta de Google.";err.hidden=false;return}
