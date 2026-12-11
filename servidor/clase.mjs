@@ -28,8 +28,8 @@ async function firmar(texto, secreto) {
   return hex(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(texto)));
 }
 
-// Comprueba el token de Google y devuelve el correo, o null si no es válido o no es del centro.
-// Con libre = true vale cualquier cuenta de Google verificada (registro por libre). Si no, solo la del centro.
+// Comprueba el token de Google y devuelve el correo, o null si no es válido.
+// Con libre = true vale cualquier cuenta de Google verificada (por libre). Si no, solo la del centro.
 async function correoDeGoogle(idtoken, env, libre) {
   const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(idtoken));
   if (!r.ok) return null;
