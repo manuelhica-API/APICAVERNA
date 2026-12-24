@@ -1025,7 +1025,7 @@ select.cm-in{appearance:auto;background-color:var(--surface);color:var(--ink);fo
 .como-form{margin:4px 0;font-size:14.5px;line-height:1.7}
 .slot{background:var(--petrol-soft);color:var(--petrol);font-weight:800;border-radius:6px;padding:1px 6px;font-size:.92em}
 .como-eg{margin:6px 0 0;font-size:13.5px;color:var(--muted);font-style:italic}
-.como-eg span{font-style:normal;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ok);margin-right:6px}
+.como-eg span{font-style:normal;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#23733f;margin-right:6px}
 .como-con{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .como-con div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface-2);display:flex;flex-direction:column;gap:2px}
 .como-con b{font-size:14px;color:var(--petrol)}.como-con span{font-size:13.5px}
@@ -1141,6 +1141,20 @@ select.cm-in{appearance:auto;background-color:var(--surface);color:var(--ink);fo
 .ins-grid .ins:nth-child(5){animation-delay:.4s}
 .ins-grid .ins:nth-child(6){animation-delay:.5s}
 #clErr:not([hidden]){animation:aviso .6s both}
+}
+.tabbar a{font-size:12px}
+[style*="font-size:9px"]{font-size:11px!important}
+[style*="font-size:10.5px"],[style*="font-size:11px"]{font-size:12px!important}
+@media (prefers-reduced-motion:no-preference){
+@keyframes vistaEntra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#view>*{animation:vistaEntra .5s cubic-bezier(.2,.7,.2,1) both}
+.tabbar a{position:relative;transition:color .35s ease,transform .2s ease}
+.tabbar a:active{transform:scale(.94)}
+.tabbar a::before{content:"";position:absolute;top:-7px;left:50%;width:0;height:3px;border-radius:3px;background:var(--petrol);transform:translateX(-50%);transition:width .4s cubic-bezier(.2,.7,.2,1)}
+.tabbar a.on::before{width:24px}
+.tabbar a svg{transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.tabbar a.on svg{transform:translateY(-2px)}
+.nav a{transition:background-color .3s ease,color .3s ease}
 }
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
