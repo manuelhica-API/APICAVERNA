@@ -910,6 +910,12 @@ select.cm-in{appearance:auto;background-color:var(--surface);color:var(--ink);fo
 .demo-note{background:var(--petrol-soft);color:var(--petrol-deep);border-radius:var(--r-sm);padding:10px 14px;font-weight:600}
 :root[data-theme="dark"] .demo-note{color:var(--ink)}
 .profe-link{text-align:center;margin:22px 0 4px}.profe-link .link-btn{font-size:inherit;color:var(--muted);font-weight:700}.profe-link a,.side-foot a{color:var(--muted);font-weight:700}
+.ev-graf{display:flex;align-items:flex-end;gap:8px;overflow-x:auto;padding:6px 0 2px}
+.ev-col{flex:1 0 40px;max-width:84px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font-variant-numeric:tabular-nums}
+.ev-col b{font-size:13.5px}.ev-col i{display:block;width:100%;max-width:44px;min-height:2px;background:var(--petrol);border-radius:6px 6px 0 0}
+.ev-col span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.ev-table td{font-variant-numeric:tabular-nums;white-space:nowrap}.ev-table tbody th{font-weight:700;white-space:nowrap}
+.ev-notas{margin-top:14px}.ev-notas summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--muted)}.ev-notas ul{margin:8px 0 0;padding-left:20px}
 .pn-grupos{margin-bottom:16px;width:max-content;max-width:100%}
 .pn-sum{margin-bottom:16px}
 .pn-chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -6454,6 +6460,7 @@ function bindEscribir(){
     ta.addEventListener("input",()=>{
       p[x.k]=ta.value;upd();save();
       if(totalPalabras()>=100){const w=store.get("essaysWritten",[]);const q=ESSAYS[e.i].q;if(!w.includes(q)){w.push(q);store.set("essaysWritten",w)}}
+      anotarEscritura(ESSAYS[e.i].q,p,totalPalabras());
     });
   });
   document.querySelectorAll("input[data-i]").forEach(c=>c.addEventListener("change",()=>{const i=+c.dataset.i;e.checks2=(e.checks2||[]).filter(x=>x!==i);if(c.checked)e.checks2.push(i);save()}));
@@ -6470,7 +6477,7 @@ function bindEscribir(){
       const j=await r.json().catch(()=>({}));
       if(r.status===401)sessionStorage.removeItem("caverna:clave-correccion");
       if(!r.ok) throw new Error(j.error||("Error "+r.status));
-      stat("correccion-disertacion");
+      stat("correccion-disertacion");diario("c");actividad();
       box.innerHTML=pintarCorreccionEscribir(j);
     }catch(err){
       box.innerHTML='<p class="small">'+esc(err.message||"No se ha podido corregir. Inténtalo de nuevo.")+'</p>';
@@ -7593,7 +7600,7 @@ function startQuiz(id,host){
   };
   const finish=()=>{
     const ok=st.answers.filter((x,k)=>x===items[k].ans).length;
-    const score=ok/items.length*10;stat("test-terminado");actividad();
+    const score=ok/items.length*10;stat("test-terminado");diario("t");actividad();
     if(secKey){const d=store.get("secTest",{});d[secKey]=Math.max(score,d[secKey]||0);store.set("secTest",d)}
     const best=store.get("best",{});if(!secKey&&(best[id]===undefined||score>best[id])){best[id]=score;store.set("best",best)}
     const hist=store.get("hist",[]);const d=new Date();if(!secKey)hist.push({id,score,date:d.toLocaleDateString("es-ES",{day:"numeric",month:"short"})+" · "+d.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})});store.set("hist",hist.slice(-30));
@@ -7865,6 +7872,15 @@ function actividad(){const d=store.get("dias",[]);const h=hoyStr();
   if(new Date().getHours()<8)store.set("aurora",true);
   if(!d.includes(h)){if(d.length){const last=Math.max(...d.map(diaNum));if(diaNum(h)-last>=7)store.set("retorno",true)}d.push(h);store.set("dias",d.slice(-400))}
   checkInsignias()}
+// Recuento por días (t: tests, e: escrituras completas, c: corregidas). Viaja con la copia del progreso.
+function diario(k){const d=store.get("diario",{}),h=hoyStr();const x=d[h]||(d[h]={});x[k]=(x[k]||0)+1;store.set("diario",Object.fromEntries(Object.entries(d).sort((a,b)=>a[0]<b[0]?-1:1).slice(-400)))}
+// Escritura completa: las cuatro partes escritas y el mínimo de palabras. Cada pregunta cuenta una vez.
+const ESCRITURA_MIN=350;
+function anotarEscritura(q,p,n){
+  if(n<ESCRITURA_MIN||!PARTES_ESCRIBIR.every(x=>(p[x.k]||"").trim()))return;
+  const c=store.get("escritas",[]);if(c.includes(q))return;
+  c.push(q);store.set("escritas",c);diario("e");stat("escritura-completa");
+}
 function rachas(){
   const set=[...new Set(store.get("dias",[]))].map(diaNum).sort((a,b)=>a-b);
   let best=0,run=0,prev=null;
@@ -8082,7 +8098,7 @@ async function claseApi(body){
     if(body.action==="sync"){const bid="demoalumno";const i=db.findIndex(x=>x.id===bid);const rec={id:bid,alias:body.alias,grupo:body.grupo,progreso:body.progreso,updated:Date.now(),copia:(body.copia&&Object.keys(body.copia).length)?body.copia:(i>=0?db[i].copia:undefined)};if(i>=0)db[i]=rec;else db.push(rec);store.set("demoClase",db);return {ok:true,id:bid,sesion:"demo"}}
     if(body.action==="restaurar"){const r=db.find(x=>x.id==="demoalumno");return {ok:true,id:"demoalumno",sesion:"demo",copia:r&&r.copia?r.copia:null}}
     if(body.action==="salir"){store.set("demoClase",db.filter(x=>x.id!=="demoalumno"));return {ok:true}}
-    if(body.action==="panel"){return {ok:true,alumnos:db}}
+    if(body.action==="panel"){return {ok:true,alumnos:db,actividad:demoActividad()}}
     if(body.action==="aperturas")return {ok:true,aperturas:APERTURAS};
     if(body.action==="guardarAperturas"){APERTURAS=body.aperturas||{};return {ok:true,aperturas:APERTURAS}}
     return {ok:false};
@@ -8226,7 +8242,7 @@ document.addEventListener("submit",async e=>{
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")claseSync(true)});
 
 /* ---- Panel del profesor (#profe) ---- */
-let panelState={alumnos:null,grupo:"todos",orden:"total",abierto:null,clave:"",tab:"alumnado",scope:"todos",grupos:[],apErr:"",autores:{}};
+let panelState={alumnos:null,grupo:"todos",orden:"total",abierto:null,clave:"",tab:"alumnado",scope:"todos",grupos:[],apErr:"",autores:{},actividad:null,evPer:"semanas",evGrupo:"todos"};
 /* ============ APERTURAS DE CONTENIDO (control del profesor) ============ */
 // Ruta: "autor", "autor/teoria", "autor/textos", "autor/teoria/seccion". Sin dato = abierto.
 // Entrada: { a: false = cerrado, f: "AAAA-MM-DD" = cerrado hasta ese día }. Con grupo: "1º A|ruta".
@@ -8311,6 +8327,81 @@ async function cambiarApertura(ruta,entrada){
   }catch(x){panelState.apErr="No se han podido guardar los cambios. Revisa la conexión y vuelve a intentarlo."}
   route();
 }
+/* ---- Evolución de la clase: semanas, meses, trimestres y cursos (solo totales) ---- */
+const EV_PER=[["semanas","Semanas"],["meses","Meses"],["trimestres","Trimestres"],["cursos","Cursos"]];
+const EV_MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+function evDia(s){const p=s.split("-").map(Number);return p[2]+" "+EV_MES[p[1]-1]}
+function evNombre(per,p){
+  if(per==="semanas")return evDia(p.desde)+" a "+evDia(p.hasta);
+  if(per==="meses"){const [a,m]=p.k.split("-").map(Number);return EV_MES[m-1]+" "+a}
+  if(per==="trimestres"){const [a,t]=p.k.split("-").map(Number);return t+".º trim. "+a+"/"+String(a+1).slice(2)}
+  return p.k+"/"+String(+p.k+1).slice(2);
+}
+function evDatos(){
+  const act=panelState.actividad;if(!act)return null;
+  const g=act.grupos[panelState.evGrupo]?panelState.evGrupo:"todos";
+  return {g,r:act.grupos[g],lista:act.grupos[g][panelState.evPer]||[]};
+}
+function evGrupoTxt(g){return g==="todos"?"Toda la clase":g}
+const evPct=x=>x==null?"—":Math.round(x*100)+" %";
+function tabEvolucion(){
+  const D=evDatos();
+  if(!D)return '<section class="card"><div class="empty-state">El servidor todavía no envía estos datos. Pulsa "Actualizar".</div></section>';
+  const act=panelState.actividad,per=panelState.evPer;
+  const grupos=Object.keys(act.grupos).filter(g=>g!=="todos");
+  const chips='<div class="seg pn-grupos" role="group" aria-label="Grupo">'+["todos",...grupos].map(g=>'<button type="button" class="'+(D.g===g?'on':'')+'" aria-pressed="'+(D.g===g)+'" data-evg="'+escH(g)+'">'+escH(evGrupoTxt(g))+'</button>').join("")+'</div>';
+  const pers='<div class="seg pn-grupos" role="group" aria-label="Periodo">'+EV_PER.map(([k,n])=>'<button type="button" class="'+(per===k?'on':'')+'" aria-pressed="'+(per===k)+'" data-evp="'+k+'">'+n+'</button>').join("")+'</div>';
+  if(!D.lista.length)return chips+'<section class="card"><div class="empty-state">Todavía no hay actividad en este grupo.</div></section>';
+  const max=Math.max(1,...D.lista.map(p=>p.activos));
+  const barras=D.lista.slice(-16);
+  const graf='<div class="ev-graf" role="img" aria-label="Alumnado activo por periodo. Los mismos datos están en la tabla.">'+barras.map(p=>'<div class="ev-col" title="'+escH(evNombre(per,p))+': '+p.activos+'"><b>'+p.activos+'</b><i style="height:'+Math.round(p.activos/max*120)+'px"></i><span>'+escH(per==="semanas"?evDia(p.desde):evNombre(per,p))+'</span></div>').join("")+'</div>';
+  const filas=D.lista.slice().reverse().map(p=>'<tr><th scope="row">'+escH(evNombre(per,p))+(p.hasta===act.hoy?'<span class="tiny muted">en curso</span>':'')+'</th><td><b>'+p.activos+'</b> de '+D.r.alumnos+'</td><td>'+(p.activos?(p.dias/p.activos).toFixed(1).replace(".",","):"—")+'</td><td>'+p.tests+'</td><td>'+p.escritas+'</td><td>'+p.corregidas+'</td><td>'+evPct(p.progreso)+'</td></tr>').join("");
+  return chips+pers+
+  '<section class="card"><div class="card-head"><h2>Alumnado activo</h2><span class="tiny muted">'+escH(evGrupoTxt(D.g))+'</span></div>'+graf+'</section>'+
+  '<section class="card"><div class="card-head"><h2>Detalle</h2><span class="tiny muted">Solo totales, sin nombres</span></div>'+
+  '<div class="pn-wrap"><table class="pn-table ev-table"><thead><tr><th scope="col">Periodo</th><th scope="col">Activos</th><th scope="col">Días por alumno</th><th scope="col">Tests</th><th scope="col">Escrituras completas</th><th scope="col">Corregidas</th><th scope="col">Progreso medio</th></tr></thead><tbody>'+filas+'</tbody></table></div>'+
+  '<div class="btnrow" style="margin-top:14px"><button type="button" class="btn primary" data-evact="copiar">Copiar resumen</button><button type="button" class="btn ghost" data-evact="csv">Descargar CSV</button><span class="tiny muted" id="evMsg" role="status"></span></div>'+
+  '<details class="ev-notas"><summary>Qué cuenta cada columna</summary><ul class="small">'+
+   '<li><b>Activos:</b> alumnos unidos que ese periodo hicieron algo (un test, la pregunta del día, un vídeo, el entrenador o una escritura). Abrir la web sin hacer nada no cuenta.</li>'+
+   '<li><b>Escritura completa:</b> una disertación con las cuatro partes escritas y al menos '+ESCRITURA_MIN+' palabras. Cada pregunta cuenta una vez por alumno.</li>'+
+   '<li><b>Corregidas:</b> disertaciones corregidas con IA en la pestaña Escribir.</li>'+
+   '<li><b>Progreso medio:</b> el de todo el grupo al cerrar el periodo.'+(act.progDesde?' Se guarda desde el '+evDia(act.progDesde)+'.':' Se guardará a partir de ahora.')+'</li>'+
+   '<li>Las escrituras y las correcciones se cuentan desde que se activó esta pestaña. Antes solo se sabe que hay '+D.r.empezadas+' disertaciones con 100 palabras o más.</li>'+
+   '<li>Si un alumno sale de la clase, sus datos se borran y dejan de sumar.</li></ul></details></section>';
+}
+function evTexto(){
+  const D=evDatos(),per=panelState.evPer,act=panelState.actividad;
+  return "Caverna · "+evGrupoTxt(D.g)+" · "+EV_PER.find(x=>x[0]===per)[1].toLowerCase()+" · "+D.r.alumnos+" alumnos unidos · datos del "+evDia(act.hoy)+" de "+act.hoy.slice(0,4)+(CLASE_DEMO?" · CLASE DE EJEMPLO":"")+"\n"+
+   D.lista.map(p=>"- "+evNombre(per,p)+": "+p.activos+" activos, "+p.tests+" tests, "+p.escritas+" escrituras completas, "+p.corregidas+" corregidas"+(p.progreso==null?"":", progreso medio "+evPct(p.progreso))).join("\n");
+}
+function evCSV(){
+  const D=evDatos(),per=panelState.evPer;
+  const n=x=>x==null?"":String(x).replace(".",",");
+  const c=x=>'"'+String(x).replace(/"/g,'""')+'"';
+  return "\ufeff"+["Grupo;Periodo;Desde;Hasta;Alumnos unidos;Activos;Días de trabajo;Tests;Escrituras completas;Corregidas;Progreso medio (%)"].concat(
+   D.lista.map(p=>[c(evGrupoTxt(D.g)),c(evNombre(per,p)),p.desde,p.hasta,D.r.alumnos,p.activos,p.dias,p.tests,p.escritas,p.corregidas,n(p.progreso==null?null:Math.round(p.progreso*1000)/10)].join(";"))).join("\r\n");
+}
+document.addEventListener("click",async e=>{
+  const g=e.target.closest("[data-evg]");if(g){panelState.evGrupo=g.dataset.evg;route();return}
+  const p=e.target.closest("[data-evp]");if(p){panelState.evPer=p.dataset.evp;route();return}
+  const a=e.target.closest("[data-evact]");if(!a)return;
+  const m=document.getElementById("evMsg");
+  if(a.dataset.evact==="copiar"){try{await navigator.clipboard.writeText(evTexto());m.textContent="Copiado"}catch(x){m.textContent="No se pudo copiar. Usa \"Descargar CSV\"."}}
+  if(a.dataset.evact==="csv"){const u=URL.createObjectURL(new Blob([evCSV()],{type:"text/csv;charset=utf-8"}));const l=document.createElement("a");l.href=u;l.download="caverna-"+panelState.evPer+"-"+panelState.actividad.hoy+(CLASE_DEMO?"-ejemplo":"")+".csv";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+});
+// Datos inventados para la vista previa.
+function demoActividad(){
+  const hoy=hoyStr(),n=diaNum(hoy),str=x=>new Date(x*864e5).toISOString().slice(0,10);
+  const fila=(k,d,h,al,i,f)=>({k,desde:d,hasta:h,activos:Math.min(al,Math.round(al*(.45+.4*Math.abs(Math.sin(i*1.7))))),dias:0,tests:Math.round(f*(4+5*Math.abs(Math.sin(i)))),escritas:Math.round(f*(1+2*Math.abs(Math.cos(i)))),corregidas:Math.round(f*Math.abs(Math.sin(i*2))*2),progreso:null});
+  const hacer=al=>{
+    const lunes=n-((new Date(n*864e5).getUTCDay()+6)%7),ini=lunes-77;
+    const claves={semanas:d=>str(diaNum(d)-((new Date(diaNum(d)*864e5).getUTCDay()+6)%7)),meses:d=>d.slice(0,7),trimestres:d=>{const m=+d.slice(5,7),a=+d.slice(0,4);return m>=9?a+"-1":m<=3?(a-1)+"-2":(a-1)+"-3"},cursos:d=>String(+d.slice(5,7)>=9?+d.slice(0,4):+d.slice(0,4)-1)};
+    const out={alumnos:al,empezadas:al*2};
+    for(const per in claves){const m=new Map();for(let x=ini;x<=n;x++){const d=str(x),k=claves[per](d);if(!m.has(k))m.set(k,[d,d]);m.get(k)[1]=d}
+      out[per]=[...m].map(([k,[d,h]],i)=>{const sem=(diaNum(h)-diaNum(d)+1)/7,p=fila(k,d,h,al,i+1,sem*al/6);if(per!=="semanas")p.activos=Math.min(al,Math.max(p.activos,al-1));p.dias=Math.round(p.activos*Math.max(1,sem*1.8));p.progreso=.12+.4*(diaNum(h)-ini)/(n-ini+1);return p})}
+    return out};
+  return {hoy,progDesde:str(n-77),grupos:{todos:hacer(9),"2º Bach A":hacer(5),"2º Bach B":hacer(4)}};
+}
 function viewProfe(){
   if(!panelState.alumnos){
     return topbar("Panel del profesor","Solo para ti",["inicio","Inicio"])+
@@ -8333,8 +8424,9 @@ function viewProfe(){
   const pc=x=>x==null?'—':Math.round(x*100)+' %';
   const bar=x=>'<div class="pn-bar"><i style="width:'+(x==null?0:Math.round(x*100))+'%"></i></div>';
   const th=(key,l)=>'<th scope="col"><button type="button" class="pn-sort'+(k===key?' on':'')+'" data-psort="'+key+'">'+l+'</button></th>';
-  const pestanas='<div class="seg pn-tabs" role="tablist"><button type="button" role="tab" class="'+(panelState.tab==="alumnado"?'on':'')+'" data-ptab="alumnado">Alumnado</button><button type="button" role="tab" class="'+(esLibre?'on':'')+'" data-ptab="libre">Por libre'+(libres.length?' ('+libres.length+')':'')+'</button><button type="button" role="tab" class="'+(panelState.tab==="contenidos"?'on':'')+'" data-ptab="contenidos">Abrir contenidos</button></div>';
+  const pestanas='<div class="seg pn-tabs" role="tablist"><button type="button" role="tab" class="'+(panelState.tab==="alumnado"?'on':'')+'" data-ptab="alumnado">Alumnado</button><button type="button" role="tab" class="'+(esLibre?'on':'')+'" data-ptab="libre">Por libre'+(libres.length?' ('+libres.length+')':'')+'</button><button type="button" role="tab" class="'+(panelState.tab==="contenidos"?'on':'')+'" data-ptab="contenidos">Abrir contenidos</button><button type="button" role="tab" class="'+(panelState.tab==="evolucion"?'on':'')+'" data-ptab="evolucion">Evolución</button></div>';
   const titulo=topbar("Panel del profesor",(CLASE_DEMO?"Vista previa · clase de ejemplo":"Tu clase"),["inicio","Inicio"]);
+  if(panelState.tab==="evolucion")return titulo+pestanas+tabEvolucion()+'<div class="btnrow"><button type="button" class="btn ghost" data-pact="refrescar">Actualizar</button><button type="button" class="link-btn" data-pact="salir">Cerrar sesión</button></div>';
   if(panelState.tab==="contenidos")return titulo+pestanas+tabContenidos()+'<div class="btnrow"><button type="button" class="btn ghost" data-pact="refrescar">Actualizar</button><button type="button" class="link-btn" data-pact="salir">Cerrar sesión</button></div>';
   return titulo+pestanas+
   (esLibre?'':'<div class="seg pn-grupos" role="group" aria-label="Grupo">'+['todos',...grupos].map(g=>'<button type="button" class="'+(panelState.grupo===g?'on':'')+'" data-pgrupo="'+escH(g)+'">'+(g==="todos"?"Todos":escH(g))+'</button>').join("")+'</div>')+
@@ -8358,7 +8450,7 @@ function viewProfe(){
 }
 async function panelCargar(clave){
   const j=await claseApi({action:"panel",clave});
-  panelState.alumnos=j.alumnos||[];panelState.clave=clave;
+  panelState.alumnos=j.alumnos||[];panelState.actividad=j.actividad||null;panelState.clave=clave;
   try{const gr=await claseApi({action:"grupos"});panelState.grupos=gr.grupos||[]}catch(e){}
   await cargarAperturas();try{sessionStorage.setItem("caverna:profe",clave)}catch(e){}
 }

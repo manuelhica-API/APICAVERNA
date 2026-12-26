@@ -9,6 +9,8 @@
 //   DOMINIO_CLASE   (opcional)             por defecto g.educaand.es
 //   GRUPOS          (opcional)             grupos separados por comas
 
+import { anotarActividad, resumenActividad } from "./actividad.mjs";
+
 const GOOGLE_CLIENT_ID_DEF = "74349875926-s1bbftpv8lh1ufpq3nsp5t7iteg2o3rf.apps.googleusercontent.com";
 
 const json = (status, body) =>
@@ -187,6 +189,7 @@ export async function clase(req, env, store) {
     const copia = copiaLimpia(b.copia) || (previo && previo.copia) || null;
     const rec = { id: yo.id, alias, grupo, progreso, updated: Date.now() };
     if (copia) rec.copia = copia;
+    anotarActividad(rec, previo);
     await store.set(yo.id, rec);
     return json(200, { ok: true, id: yo.id, sesion: yo.sesion, alias, grupo });
   }
@@ -242,13 +245,14 @@ export async function clase(req, env, store) {
   if (b.action === "panel") {
     const clave = env.PROFE_CLAVE || "";
     if (!clave || b.clave !== clave) return json(403, { error: "Contraseña incorrecta" });
-    const alumnos = await Promise.all((await store.all())
-      .filter((x) => x && x.progreso)
-      .map(async ({ copia, ...resto }) => {
+    const registros = (await store.all()).filter((x) => x && x.progreso);
+    // Los días de actividad de cada alumno no salen del servidor: el panel recibe solo totales.
+    const alumnos = await Promise.all(registros
+      .map(async ({ copia, act, prog, progDesde, ...resto }) => {
         const p = await store.get("perfil:" + resto.id);
         return p ? { ...resto, perfil: { nombre: p.nombre || "", curso: p.curso || "", foto: p.foto || "" } } : resto;
       }));
-    return json(200, { ok: true, alumnos });
+    return json(200, { ok: true, alumnos, actividad: resumenActividad(registros) });
   }
 
   return json(400, { error: "Acción desconocida" });
