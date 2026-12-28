@@ -1,5 +1,7 @@
 // Entrada de la web: el nombre aparece a lo ancho de la pantalla, se llena de tinta y encoge hasta su sitio.
 // La clase .entra la pone el script de la cabecera de index.html, para que no se vea antes la portada.
+// Sin sus estilos (por ejemplo, con una copia antigua guardada en el navegador) no hay entrada: se ve la portada normal
+if(getComputedStyle(document.getElementById('telon')).position!=='fixed')document.documentElement.classList.remove('entra','espera');
 if(document.documentElement.classList.contains('entra')){
 const R=document.documentElement,telon=document.getElementById('telon'),h1=document.querySelector('#inicio h1');
 let viva=true;const anims=[];
