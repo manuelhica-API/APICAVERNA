@@ -82,3 +82,8 @@ nav>div{padding:0 16px}.solo-pc{display:none}.idi{margin-left:12px}.atril{aspect
 .tr .ph{--h:min(64vh,520px)}#philluminati .st{padding-top:84px}dl{grid-template-columns:1fr;gap:28px}}
 @media(max-width:380px){nav span a[href="#videos"]{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* entrada: el nombre se llena de tinta al abrir la web (entrada.js); solo existe mientras <html> lleva la clase .entra */
+#telon{display:none}.entra #telon{display:block;position:fixed;inset:0;z-index:10;background:#fff;animation:quita 0s 14s forwards}@keyframes quita{to{visibility:hidden}}
+.espera #inicio :is(.sub,.mac,.ph){animation-play-state:paused!important}
+.entra #inicio h1{animation:none!important;position:relative;z-index:11;opacity:0}.entra.lista #inicio h1{opacity:1}
+.entra #inicio h1 span{color:transparent;background:linear-gradient(90deg,var(--ink) 40%,#e8e8ed 60%) 100% 0/300% 100% no-repeat;-webkit-background-clip:text;background-clip:text;padding:0 .06em .2em;margin:0 -.06em -.2em}
