@@ -43,6 +43,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
     philluminati(s,p){[['--a',.05,.4],['--b',.25,.5],['--c',.25,.7],['--d',.55,.92]].forEach(([k,a,b])=>s.style.setProperty(k,tramo(p,a,b)))},
     aletheia(s,p){[['--a',0,.3],['--t',.12,.32],['--b',.4,.5],['--c',.6,.7],['--d',.8,.9]].forEach(([k,a,b])=>s.style.setProperty(k,tramo(p,a,b)))},
     idiomas(s,p){[...s.querySelectorAll('.hola span')].forEach((e,i)=>{e.style.setProperty('--o',tramo(p,-.3+i*.06,-.05+i*.06));e.style.setProperty('--v',tramo(p,.02+i*.22,.26+i*.22))});s.style.setProperty('--b',tramo(p,.72,.88))},
+    erasmus(s,p){[['--a',-.15,.12],['--v1',.14,.42],['--t1',.34,.48],['--v2',.52,.78],['--t2',.7,.84]].forEach(([k,a,b])=>s.style.setProperty(k,tramo(p,a,b)))},
     // En pantallas anchas la escena se queda fija: el retrato se abre, se aparta y entra el texto. En el móvil cada pieza aparece al llegar a ella.
     retrato(s,p){
       const h=innerHeight,fijo=getComputedStyle(s.querySelector('.st')).position==='sticky',L=[...s.querySelector('.tx').children],fig=s.querySelector('figure');
@@ -52,7 +53,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
     }
   };
   let pend=false;
-  const pinta=()=>{pend=false;const h=innerHeight,rf=f.getBoundingClientRect(),q=(h*.94-rf.top)/(h*.42+rf.height);B.forEach((b,i)=>b.style.setProperty('--o',.16+.84*tramo(q,i/B.length*.85,i/B.length*.85+.13)));for(const [i,a] of [['juegos',.12],['atril',.02]])$(i).style.setProperty('--e',tramo((h-$(i).getBoundingClientRect().top)/h,a,a+.48));D.forEach((d,i)=>{const r=d.getBoundingClientRect(),q=(h-r.top)/h-(D[0].offsetTop===d.offsetTop?i*.07:0);[['--x',.04,.26],['--y',.09,.31],['--z',.15,.38]].forEach(([k,a,b])=>d.style.setProperty(k,tramo(q,a,b)))});
+  const pinta=()=>{pend=false;const h=innerHeight,rf=f.getBoundingClientRect(),q=(h*.94-rf.top)/(h*.42+rf.height);B.forEach((b,i)=>b.style.setProperty('--o',.16+.84*tramo(q,i/B.length*.85,i/B.length*.85+.13)));for(const [i,a] of [['juegos',.12],['bunker',.12],['atril',.02]])$(i).style.setProperty('--e',tramo((h-$(i).getBoundingClientRect().top)/h,a,a+.48));D.forEach(d=>{const r=d.getBoundingClientRect(),q=(h-r.top)/h-(D.filter(x=>x.offsetTop===d.offsetTop).indexOf(d)*.07);[['--x',.04,.26],['--y',.09,.31],['--z',.15,.38]].forEach(([k,a,b])=>d.style.setProperty(k,tramo(q,a,b)))});
   for(const s of pins){const r=s.getBoundingClientRect();if(r.bottom<-h||r.top>2*h)continue;E[s.id](s,(h*.25-r.top)/(r.height-h*.75))}};
   const pide=()=>{if(!pend){pend=true;requestAnimationFrame(pinta)}};
   addEventListener('scroll',pide,{passive:true});addEventListener('resize',pide);addEventListener('load',pinta);addEventListener('idioma',pinta);pinta();
