@@ -107,6 +107,32 @@ const q=document.getElementById('cuestion'),h=new Date();
 // Semanas enteras desde el lunes 28 de diciembre de 2026, con la fecha de quien mira
 const semana=Math.floor((Date.UTC(h.getFullYear(),h.getMonth(),h.getDate())-Date.UTC(2026,11,28))/6048e5);
 const deHoy=P[(semana%P.length+P.length)%P.length];
-const pon=()=>{q.innerHTML=deHoy[{es:0,en:1,de:2}[document.documentElement.lang]].split(' ').map(w=>`<b>${w}</b>`).join(' ')};
+const responde=document.getElementById('responde'),comparte=document.getElementById('comparte'),correo=responde.getAttribute('href'),enlace='https://manueldefilosofia.com/#pregunta';
+const i=()=>({es:0,en:1,de:2}[document.documentElement.lang]);
+const ASUNTO=['La pregunta de la semana','Question of the week','Die Frage der Woche'],COMPARTIR=['Compartir','Share','Teilen'],COPIADO=['Enlace copiado','Link copied','Link kopiert'];
+let aviso;
+const pon=()=>{
+  const p=deHoy[i()];
+  q.innerHTML=p.split(' ').map(w=>`<b>${w}</b>`).join(' ');
+  responde.href=`${correo}?subject=${encodeURIComponent(ASUNTO[i()])}&body=${encodeURIComponent(p+'\r\n\r\n')}`;
+  clearTimeout(aviso);comparte.textContent=COMPARTIR[i()];
+};
 pon();addEventListener('idioma',pon);
+// Copia la pregunta con su enlace; si el navegador no deja usar el portapapeles, con el método antiguo
+const copia=async t=>{
+  try{await navigator.clipboard.writeText(t);return true}catch{}
+  const c=document.createElement('textarea');c.value=t;c.readOnly=true;c.style.cssText='position:fixed;top:0;opacity:0';
+  document.body.append(c);c.select();
+  let bien=false;try{bien=document.execCommand('copy')}catch{}
+  c.remove();comparte.focus({preventScroll:true});return bien;
+};
+// Menú de compartir del móvil o del ordenador; donde no lo hay, copia
+comparte.onclick=async()=>{
+  const p=deHoy[i()];
+  if(navigator.share)try{await navigator.share({title:ASUNTO[i()],text:p,url:enlace});return}catch(e){if(e.name==='AbortError')return}
+  comparte.textContent=await copia(`${p} ${enlace}`)?COPIADO[i()]:'manueldefilosofia.com';
+  clearTimeout(aviso);aviso=setTimeout(()=>comparte.textContent=COMPARTIR[i()],2400);
+};
+// Quien llega con el enlace compartido ve la pregunta ya escrita, sin tener que bajar
+if(location.hash==='#pregunta')addEventListener('load',()=>{const s=document.getElementById('pregunta'),r=s.getBoundingClientRect();scrollTo({top:r.top+scrollY+r.height-innerHeight,behavior:'instant'})});
 }

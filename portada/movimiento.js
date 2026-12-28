@@ -43,7 +43,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
     philluminati(s,p){[['--a',.05,.4],['--b',.25,.5],['--c',.25,.7],['--d',.55,.92]].forEach(([k,a,b])=>s.style.setProperty(k,tramo(p,a,b)))},
     aletheia(s,p){[['--a',0,.3],['--t',.12,.32],['--b',.4,.5],['--c',.6,.7],['--d',.8,.9]].forEach(([k,a,b])=>s.style.setProperty(k,tramo(p,a,b)))},
     idiomas(s,p){[...s.querySelectorAll('.hola span')].forEach((e,i)=>{e.style.setProperty('--o',tramo(p,-.3+i*.06,-.05+i*.06));e.style.setProperty('--v',tramo(p,.02+i*.22,.26+i*.22))});s.style.setProperty('--b',tramo(p,.72,.88))},
-    pregunta(s,p){s.style.setProperty('--a',tramo(p,-.2,.05));const w=s.querySelectorAll('#cuestion b');w.forEach((e,i)=>e.style.setProperty('--o',tramo(p,i/w.length*.5,i/w.length*.5+.26)))},
+    pregunta(s,p){s.style.setProperty('--a',tramo(p,-.2,.05));const w=s.querySelectorAll('#cuestion b');w.forEach((e,i)=>e.style.setProperty('--o',tramo(p,i/w.length*.5,i/w.length*.5+.26)));s.style.setProperty('--b',tramo(p,.62,.84));s.classList.toggle('ya',p>.66)},
     erasmus(s,p){[['--a',-.15,.1],['--v1',.08,.3],['--t1',.22,.34],['--v2',.38,.58],['--t2',.5,.62]].forEach(([k,a,b])=>s.style.setProperty(k,tramo(p,a,b)))},
     // En pantallas anchas la escena se queda fija: el retrato se abre, se aparta y entra el texto. En el móvil cada pieza aparece al llegar a ella.
     retrato(s,p){
