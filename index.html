@@ -1163,6 +1163,86 @@ select.cm-in{appearance:auto;background-color:var(--surface);color:var(--ink);fo
 .tabbar a.on svg{transform:translateY(-2px)}
 .nav a{transition:background-color .3s ease,color .3s ease}
 }
+/* ============ CRISTAL LÍQUIDO ============
+   Solo en lo que flota o se toca (barras, pestañas, botones, avisos). Los textos siguen sobre fondo liso. */
+:root{
+  --gl-fondo:rgba(255,248,251,.76);--gl-borde:rgba(255,255,255,.75);--gl-brillo:rgba(255,255,255,.95);--gl-sombra:0 1px 2px rgba(74,20,48,.10),0 12px 32px rgba(74,20,48,.20);
+  --gl-gota:rgba(184,51,106,.15);--gl-gota-b:rgba(255,255,255,.85);--gl-tarjeta:rgba(255,255,255,.66);
+  --mancha1:rgba(240,96,156,.30);--mancha2:rgba(245,160,74,.22);--mancha3:rgba(150,70,170,.18);
+  --muelle:cubic-bezier(.3,1.6,.45,1);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --gl-fondo:rgba(46,20,33,.74);--gl-borde:rgba(255,255,255,.16);--gl-brillo:rgba(255,255,255,.34);--gl-sombra:0 1px 2px rgba(0,0,0,.4),0 14px 34px rgba(0,0,0,.5);
+  --gl-gota:rgba(255,255,255,.13);--gl-gota-b:rgba(255,255,255,.3);--gl-tarjeta:rgba(58,28,43,.62);
+  --mancha1:rgba(224,60,130,.26);--mancha2:rgba(245,130,60,.14);--mancha3:rgba(130,60,170,.22);
+}}
+:root[data-theme="dark"]{
+  --gl-fondo:rgba(46,20,33,.74);--gl-borde:rgba(255,255,255,.16);--gl-brillo:rgba(255,255,255,.34);--gl-sombra:0 1px 2px rgba(0,0,0,.4),0 14px 34px rgba(0,0,0,.5);
+  --gl-gota:rgba(255,255,255,.13);--gl-gota-b:rgba(255,255,255,.3);--gl-tarjeta:rgba(58,28,43,.62);
+  --mancha1:rgba(224,60,130,.26);--mancha2:rgba(245,130,60,.14);--mancha3:rgba(130,60,170,.22);
+}
+/* Luz de color detrás de todo, para que el cristal tenga algo que dejar ver */
+body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none;background:
+  radial-gradient(38% 30% at 84% 12%,var(--mancha1),transparent 70%),
+  radial-gradient(42% 32% at 12% 52%,var(--mancha2),transparent 70%),
+  radial-gradient(46% 34% at 78% 92%,var(--mancha3),transparent 70%)}
+/* La gota: marca la pestaña elegida y se desliza desde la anterior */
+.tabbar a,.nav a,.seg button{position:relative;z-index:1}
+.tabbar a.on,.nav a.on,.seg button.on{z-index:0;isolation:isolate}
+.tabbar a.on::before,.nav a.on::before,.seg button.on::before{content:"";position:absolute;inset:0;width:auto;height:auto;transform:none;z-index:-1;border-radius:inherit;transition:none}
+.tabbar a::before{display:none}
+.tabbar a.on::before,.nav a.on::before{display:block;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),var(--gl-gota);box-shadow:inset 0 1px 0 var(--gl-gota-b),inset 0 -1px 0 rgba(255,255,255,.18),0 3px 10px rgba(74,20,48,.12)}
+.nav a.on{background:none}
+.nav a.on::before{--gl-gota:rgba(255,255,255,.13);--gl-gota-b:rgba(255,255,255,.32)}
+.seg{border-radius:18px;background:var(--gl-tarjeta);box-shadow:inset 0 1px 0 var(--gl-borde),var(--shadow)}
+.seg button{border-radius:14px}
+.seg button.on{background:none}
+.seg button.on::before{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),var(--petrol);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px rgba(184,51,106,.28)}
+/* Botones */
+.btn{position:relative;border-radius:999px;-webkit-tap-highlight-color:transparent;transition:transform .45s var(--muelle),box-shadow .3s,filter .2s}
+.btn.primary,.btn.accent{box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -6px 12px rgba(255,255,255,.08),0 5px 16px rgba(184,51,106,.26)}
+.btn.primary{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%)}
+.btn.accent{background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%)}
+.btn.ghost,.back{background:var(--gl-tarjeta);box-shadow:inset 0 1px 0 var(--gl-borde),0 3px 10px rgba(74,20,48,.07)}
+.back{transition:transform .45s var(--muelle)}
+/* Atajos y autores: cristal sin desenfoque (no cuesta nada al móvil) */
+.h4,.acard,.qa{background:var(--gl-tarjeta);box-shadow:inset 0 1px 0 var(--gl-borde),inset 0 0 0 1px rgba(255,255,255,.12),var(--shadow);transition:transform .5s var(--muelle),border-color .2s}
+/* Lo que flota: cristal de verdad */
+.th-index,.ins-toast,.celeb-card{-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7)}
+.th-index{border-radius:18px;background:color-mix(in srgb,var(--surface) 74%,transparent);box-shadow:inset 0 1px 0 var(--gl-borde),var(--gl-sombra)}
+.ins-toast{border-radius:26px;background:rgba(74,20,48,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 14px 34px rgba(0,0,0,.3);transition:opacity .3s,transform .6s var(--muelle)}
+.celeb-bg{background:rgba(40,8,22,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.celeb-card{border-radius:36px;background:color-mix(in srgb,var(--surface) 82%,transparent);box-shadow:inset 0 1px 0 var(--gl-brillo),inset 0 0 0 1px var(--gl-borde),0 24px 60px rgba(0,0,0,.35);transition:transform .7s var(--muelle),opacity .2s}
+@media (max-width:860px){
+  .tabbar{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(10px,calc(env(safe-area-inset-bottom) - 8px));padding:5px;gap:0;border:0;border-radius:32px;background:var(--gl-fondo);-webkit-backdrop-filter:blur(16px) saturate(1.8);backdrop-filter:blur(16px) saturate(1.8);box-shadow:inset 0 1px 0 var(--gl-brillo),inset 0 0 0 1px var(--gl-borde),inset 0 -8px 16px rgba(255,255,255,.10),var(--gl-sombra)}
+  .tabbar a{flex:1 1 auto;min-width:0;padding:8px 5px 7px;border-radius:27px;white-space:nowrap;font-size:11.5px;letter-spacing:-.015em;color:var(--ink)}
+  .tabbar a.on{color:var(--petrol)}
+  .tabbar.lente{-webkit-backdrop-filter:url(#lenteCristal) blur(9px) saturate(1.7);backdrop-filter:url(#lenteCristal) blur(9px) saturate(1.7)}
+}
+@media (max-width:365px){.home4{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.h4{grid-template-columns:30px minmax(0,1fr);column-gap:8px;padding:10px 8px}.h4 .ic{width:30px;height:30px}.h4 b{font-size:13.5px}}
+@media (max-width:350px){.tabbar a{font-size:10.5px;padding-inline:3px}}
+@media (prefers-reduced-motion:no-preference){
+  .btn:active:not([disabled]),.back:active{transform:scale(.94);transition-duration:.12s}
+  .h4:active,.acard:active,.qa:active{transform:scale(.97);transition-duration:.12s}
+  .seg button:active,.nav a:active{transform:scale(.97)}
+  .seg button,.nav a{transition:color .3s ease,transform .45s var(--muelle)}
+  .btn .onda{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+  .btn .onda::after{content:"";position:absolute;left:var(--x);top:var(--y);width:150px;height:150px;margin:-75px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.5),rgba(255,255,255,0) 68%);animation:ondaCristal .7s ease-out both}
+  .btn.ghost .onda::after{background:radial-gradient(circle,rgba(184,51,106,.28),transparent 68%)}
+  @keyframes ondaCristal{from{transform:scale(.2);opacity:1}to{transform:scale(2);opacity:0}}
+  @keyframes vistaEntra{from{opacity:0;transform:translateY(16px) scale(.975)}to{opacity:1;transform:none}}
+  #view>*{animation:vistaEntra .6s cubic-bezier(.2,1.25,.35,1) both}
+  body::before{animation:luzCristal 26s ease-in-out infinite alternate}
+  @keyframes luzCristal{from{transform:translate3d(-2%,-1%,0)}to{transform:translate3d(3%,3%,0) scale(1.06)}}
+}
+@media (prefers-reduced-motion:reduce){.btn,.back,.h4,.acard,.qa,.celeb-card,.ins-toast{transition:none}}
+/* Sin cristal: navegadores antiguos o quien pide menos transparencia o más contraste */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tabbar,.th-index,.celeb-card{background:var(--surface)}.ins-toast{background:var(--petrol-deep)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .tabbar,.tabbar.lente,.th-index,.celeb-card,.seg,.btn.ghost,.back,.h4,.acard,.qa{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .ins-toast{background:var(--petrol-deep);-webkit-backdrop-filter:none;backdrop-filter:none}
+  body::before{display:none}
+}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -2055,9 +2135,70 @@ const words = s => (s.trim().match(/\S+/g)||[]).length;
 const NAV = [["inicio","Inicio","home"],["comentario","Comentario","text"],["disertacion","Disertación","pen"],["test","Test","test"],["evolucion","Mi evolución","evol"]];
 function renderNav(active){
   const html = NAV.map(([k,l,i])=>'<a href="#'+k+'" class="'+(active===k?"on":"")+'">'+ICONS[i]+'<span>'+l+'</span></a>').join("");
+  const antesGota=["sidenav","tabbar"].map(id=>{const e=document.querySelector("#"+id+" a.on");return e?e.getBoundingClientRect():null});
   document.getElementById("sidenav").innerHTML = html + '<a href="#examen" class="'+(active==="examen"?"on":"")+'">'+ICONS.exam+'<span>El examen</span></a>';
   document.getElementById("tabbar").innerHTML = html;
+  ["sidenav","tabbar"].forEach((id,i)=>gotaDesde(antesGota[i],document.querySelector("#"+id+" a.on")));
 }
+/* ============ CRISTAL LÍQUIDO ============ */
+const CRISTAL_QUIETO=window.matchMedia("(prefers-reduced-motion:reduce)");
+// Desliza la gota desde el rectángulo anterior hasta el elemento elegido, estirándose por el camino.
+function gotaDesde(antes,el){
+  if(!antes||!el||CRISTAL_QUIETO.matches||!el.animate)return;
+  const d=el.getBoundingClientRect();
+  if(!d.width||!antes.width)return;
+  const dx=antes.left-d.left,dy=antes.top-d.top;
+  if(Math.abs(dx)<2&&Math.abs(dy)<2)return;
+  const t=(x,y,sx,sy)=>"translate("+x+"px,"+y+"px) scale("+sx+","+sy+")";
+  const an=antes.width/d.width,al=antes.height/d.height,horiz=Math.abs(dx)>=Math.abs(dy);
+  const estira=1+Math.min(.55,Math.hypot(dx,dy)/(horiz?d.width:d.height)*.22);
+  const medio=horiz?t((dx+(antes.width-d.width)/2)/2,dy/2,estira,.84):t(dx/2,dy/2,.93,estira);
+  try{
+    el.animate([
+      {transform:t(dx+(antes.width-d.width)/2,dy+(antes.height-d.height)/2,an,al),easing:"cubic-bezier(.5,0,.6,1)"},
+      {transform:medio,offset:.42,easing:"cubic-bezier(.2,.6,.3,1)"},
+      {transform:horiz?t(-dx*.035,0,.95,1.07):t(0,-dy*.05,1.02,.93),offset:.74,easing:"ease-in-out"},
+      {transform:"none"}
+    ],{duration:560,pseudoElement:"::before"});
+  }catch(e){}
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest(".seg button");if(!b)return;
+  const seg=b.closest(".seg"),on=seg.querySelector("button.on");if(!on||on===b)return;
+  const antes=on.getBoundingClientRect(),i=[...document.querySelectorAll(".seg")].indexOf(seg);
+  // Después de que la vista cambie: a veces el grupo de pestañas se vuelve a dibujar entero.
+  requestAnimationFrame(()=>{const s=seg.isConnected?seg:document.querySelectorAll(".seg")[i];gotaDesde(antes,s&&s.querySelector("button.on"))});
+},true);
+document.addEventListener("pointerdown",e=>{
+  const b=e.target.closest&&e.target.closest(".btn");if(!b||b.disabled||CRISTAL_QUIETO.matches)return;
+  const r=b.getBoundingClientRect(),o=document.createElement("span");
+  o.className="onda";o.setAttribute("aria-hidden","true");
+  o.style.setProperty("--x",(e.clientX-r.left)+"px");o.style.setProperty("--y",(e.clientY-r.top)+"px");
+  b.appendChild(o);setTimeout(()=>o.remove(),750);
+});
+// Refracción del borde: solo Chrome y Edge (y Android) aplican filtros SVG al fondo. En Safari queda el desenfoque.
+(function(){
+  const marcas=(navigator.userAgentData&&navigator.userAgentData.brands)||[];
+  if(!marcas.some(m=>/Chromium/.test(m.brand)))return;
+  const bar=document.getElementById("tabbar");if(!bar||!window.ResizeObserver)return;
+  let w0=0,h0=0;
+  const lente=()=>{
+    const w=Math.round(bar.offsetWidth),h=Math.round(bar.offsetHeight);
+    if(!w||!h||(w===w0&&h===h0))return;w0=w;h0=h;
+    const c=document.createElement("canvas");c.width=w;c.height=h;
+    const x=c.getContext("2d"),im=x.createImageData(w,h),r=h/2,borde=18;
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+      const cx=Math.max(r,Math.min(w-r,i)),vx=i-cx,vy=j-r,d=Math.hypot(vx,vy)||1,k=Math.max(0,1-(r-d)/borde),f=k>1?0:k*k,n=(j*w+i)*4;
+      im.data[n]=128-vx/d*f*127;im.data[n+1]=128-vy/d*f*127;im.data[n+2]=128;im.data[n+3]=255;
+    }
+    x.putImageData(im,0,0);
+    let s=document.getElementById("lenteSvg");
+    if(!s){s=document.createElement("div");s.id="lenteSvg";s.setAttribute("aria-hidden","true");s.style.cssText="position:absolute;width:0;height:0;overflow:hidden";document.body.appendChild(s)}
+    s.innerHTML='<svg width="0" height="0"><filter id="lenteCristal" x="0" y="0" width="'+w+'" height="'+h+'" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage href="'+c.toDataURL()+'" x="0" y="0" width="'+w+'" height="'+h+'" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="44" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
+    bar.classList.add("lente");
+  };
+  new ResizeObserver(lente).observe(bar);
+})();
 let timerHandle = null;
 function route(){
   if(timerHandle){clearInterval(timerHandle);timerHandle=null}
